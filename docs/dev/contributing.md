@@ -1,59 +1,56 @@
 ---
 sidebar_position: 5
 title: 提交贡献
-description: 整理提交、同步主分支、填写验证记录并响应审查。
+description: 遵守反巨石编码限制、Responsible human 责任制度与 CCB-Docs 单向同步政策。
 ---
 
 # 提交贡献
 
 :::info[本课目标]
-**完成标志**：PR 只包含目标改动，CI 可理解，审查者能按描述复现验证
+**完成标志**：代码满足四层边界与反巨石尺寸上限，PR 指定真实 `Responsible human` 并附带诚实可复现的验证证据
 :::
 
-## 提交前检查
+详细规范参阅：[核心开发与贡献指南 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/core-dev-guide/) 与 [AI 辅助开发 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/ai-assisted-development/)。
 
-- `git diff` 中没有调试输出、临时文件或无关格式变化。
-- 改动遵循根目录 `CONTRIBUTING.md` 和邻近代码风格。
-- 运行了与改动风险匹配的构建、测试和格式检查。
-- 用户可见行为、文档或迁移需求已经同步处理。
+## 1. 反巨石编码硬线与预拆分铁律
 
-## 同步最新主分支
+为防止大文件与巨石函数回潮，所有 `src/` 修改必须遵守：
 
-```bash
-git fetch upstream
-git rebase upstream/master
-```
+- **单文件与函数上限**：模块化 `.cpp <= 800` 行（建议 300–600 行）、`.h <= 600` 行；单函数体 `<= 120` 行且控制流嵌套深度 `<= 4`；
+- **预拆分铁律**：凡准备修改超过 **`650` 行的 `.cpp` 文件**或超过 **`90` 行的函数**，**必须先将高内聚子职责拆分为独立 helper 或 `<domain>_*.cpp` 领域文件**，再添加新分支；
+- **`src/` 根目录冻结**：严禁向 `src/` 根目录新增玩法、UI 或 Lua 文件；
+- **零全局单例与零阻塞弹窗**：模拟/领域代码传参使用 `WorldRuntime&` 与只读 `ContentDatabase&`，玩家控制使用 `Character` + `PlayerSessionState`（`class avatar` 已退役），交互请求通过 `ChoiceSpec` / `ChoiceSession` 非阻塞发出；
+- **C++17 + AStyle 3.1**：格式化仅作用于自己修改的区域，检查差异时不混入无关重构。
 
-解决冲突后重新运行相关验证。已经推送过的个人功能分支可用 `git push --force-with-lease` 更新；不要对其他人共享的分支使用普通强制推送。
+## 2. `Responsible human` 与 PR 模板契约
 
-## PR 描述
+CCB 允许 AI 辅助与自动化提交，无需披露工具或模型，但每个 PR 必须指定一名真实的 **`Responsible human`**（详见 [Responsible human 政策 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/responsible-human/)）：
 
-CCB 的当前贡献规范要求 PR 包含 `Summary`。同时写清目的、实现方式与实际完成的测试；不要声称运行了没有运行的检查。
+- 理解修改意图、四层影响与兼容边界，亲自审阅最终完整 `git diff`；
+- 对 PR 中记录的构建与测试结果负责，严禁虚报未运行的检查；
+- 核对复制、改写与上游移植材料的许可证及原始署名；
+- 回答审阅问题并跟进 PR 直到合并或关闭。
 
-```markdown
-#### Summary
-Bugfixes "修复……"
+主仓库 [`.github/pull_request_template.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/pull_request_template.md) 要求保留并填写：
 
-#### Purpose of change
-描述用户问题或维护需求。
+- `#### Summary`（单行分类，如 `Features "..."`、`Bugfixes "..."` 或 `None`）
+- `#### Responsible human`（真实人类的 GitHub `@username`）
+- `#### Purpose of change` / `Describe the solution` / `Describe alternatives you've considered` / `Testing`
+- `#### Documentation impact`、`Related CCB-Docs PR`、`Affected documentation IDs`、`Generated reference impact`（按主仓库 `ai/docs-impact.yml` 分级规则填写）
 
-#### Describe the solution
-描述关键行为和必要取舍。
+完整 Git 与 PR 实操步骤见[完整 PR 提交教程](/docs/contribute/pull-requests)。
 
-#### Testing
-- 本地构建命令
-- 自动测试结果
-- 游戏内复现步骤与结果
-```
+## 3. `CCB-Docs` 单向同步政策
 
-类别和模板可能更新，提交前以仓库当前 `CONTRIBUTING.md` 和 PR 模板为准。
+CCB 已废除跨仓库 Draft PR 互锁流程，改用**主仓库自闭环合并 + `CCB-Docs` 单向拉取同步**（详见 [文档政策 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/documentation-policy/)）：
 
-第一次提交或需要 Fork、关闭关键词、Draft、CI 与 rebase 的逐步说明时，阅读[完整 PR 提交教程](/docs/contribute/pull-requests)。自动分类与模块标签见[标签与分流规则](/docs/contribute/labels)。
+1. 主仓库源码与契约 PR 通过自身 CI（含 `lua-contract`、`tools/agent/` 与测试门禁）即可独立合并，不在主仓库 `doc/` 新增说明散文；
+2. 源码合入后，由 `CCB-Docs` 从最终 commit 单向拉取权威源码信息、刷新参考页面并校验指纹。
 
-## 审查与 CI
+## 4. 选择性上游移植
 
-把 CI 失败分成两类：由当前改动引起的失败应修复；基础设施或主分支已有问题应提供证据并说明。响应审查时优先更新代码或解释设计依据，不要只回复“已改”而不给出改动位置和验证。
+从 CDDA / CBN 等兼容来源移植特性时（见 [上游同步说明 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/maintenance/upstream-sync/)）：
 
-## 上游同步任务
-
-同步 CDDA 改动是维护工作，不是普通功能开发的必需步骤。执行同步时应按 CCB 维护者确定的范围和分组进行，保留 CCB 有意差异，并分别验证冲突解决后的构建与行为。
+- **严禁整块合入数千行巨石 diff**：必须先拆分为 `< 800L` 领域文件；
+- 剥离 `g->`、`avatar`、阻塞式 `uilist` 及已移除的 `effect_on_condition`（EOC），改写为 `WorldRuntime&`、`ChoiceSpec` 与 `Lua Platform v1`；
+- 明确标注来源仓库、commit 范围、原作者署名、许可证以及 CCB 有意分歧，并核对 `SYNC_EXCLUDED_PRS.md`。

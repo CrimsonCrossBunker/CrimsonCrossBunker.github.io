@@ -1,139 +1,106 @@
 ---
 sidebar_position: 5
 title: 依赖与兼容
-description: 声明 MOD 依赖和冲突，使用 mod_interactions，并保护 ID 与存档兼容性。
+description: 在 mod.lua 中声明依赖与冲突，使用 mod_interactions、持久状态迁移与跨版本存档保护策略。
 ---
 
 # 依赖与兼容
 
 :::info[本课目标]
-**完成标志**：加载器能确定顺序，跨 MOD 内容只在目标组合中出现，更新后旧存档不会因随意改 ID 失效
+**完成标志**：加载器能按依赖顺序正确加载，跨 MOD 兼容仅在目标组合生效，更新 MOD 后旧存档不会因破坏性变更失效
 :::
 
-## 依赖不是“推荐搭配”
+完整引擎级兼容契约请同步参阅：[Mod 兼容 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/compatibility/mods/) 与 [存档兼容 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/compatibility/save/)。
 
-`dependencies` 表示“缺少它就不能正确加载”，加载器会先加载依赖：
+## 1. 在 `mod.lua` 声明依赖与冲突
 
-```json
-{
-  "type": "MOD_INFO",
-  "id": "survivor_toolkit",
-  "name": "幸存者工具箱",
-  "dependencies": [ "dda", "another_required_mod" ]
+在 Lua Platform v1 中，依赖与冲突通过根目录 `mod.lua` 的 `ccb.ModDefinition` 声明（`modinfo.json` 已对新 MOD 退役，仅保留给历史或测试数据兼容；EOC 也已从引擎彻底移除）：
+
+```lua
+local ccb = require("ccb")
+
+return ccb.ModDefinition {
+    id = "survivor_toolkit",
+    name = ccb.content.text("幸存者工具箱"),
+    version = "0.1.0",
+    dependencies = { "dda", "another_required_mod" },
+    conflicts = { "another_total_conversion" },
 }
 ```
 
-- 依赖项使用对方 `MOD_INFO.id`，区分大小写；
-- CCB 当前核心内容 ID 是 `dda`；
-- 不要把可选联动写成硬依赖；
-- 不能依赖自己，也不要形成 A → B → A 的循环；
-- 发布 README 同时写出依赖名称、ID、获取位置和已验证版本。
+规则要点：
 
-`version` 只是信息字段，当前加载器不会根据版本字符串自动判断兼容范围。
+- `dependencies` 会强制调整加载顺序，确保前置 MOD 先完成注册；
+- 核心内容可使用 `"dda"`（引擎通过 `mod_id_compat.h` 透明映射到核心包 `"ccb"`）；
+- 不要把可选联动写成硬依赖，也不能出现自依赖或 `A → B → A` 循环依赖；
+- `version` 用于作者标注与展示，加载器不会按语义版本号自动拒绝依赖；请在 README 写明测试过的 CCB commit 与依赖版本；
+- 只有两个 MOD 确实无法共存时才填写 `conflicts`。
 
-## 声明冲突
+## 2. 条件联动：`ccb.content.is_mod_active` 与 `mod_interactions`
 
-当前 `mod_manager.cpp` 支持 `conflicts`：
+当只希望在“另一个可选 MOD 已启用”时才增加兼容内容，有两种官方路径：
 
-```json
-{
-  "type": "MOD_INFO",
-  "id": "survivor_toolkit",
-  "name": "幸存者工具箱",
-  "dependencies": [ "dda" ],
-  "conflicts": [ "another_total_conversion" ]
-}
+### 方式一：Lua 运行期条件判定
+
+```lua
+local ccb = require("ccb")
+
+if ccb.content.is_mod_active("mindovermatter") then
+    -- 注册仅在 mindovermatter 启用时才生效的配方或交互逻辑
+end
 ```
 
-只有两个 MOD 确实不能同时工作时才声明冲突。能通过兼容文件、独立 ID 或较小行为调整解决的问题，不应为了省维护直接互斥。
-
-## 可选兼容：mod_interactions
-
-CCB 当前 [`doc/MOD_COMPATIBILITY.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/doc/MOD_COMPATIBILITY.md) 与加载代码支持按“另一个已启用 MOD 的 ID”动态加载目录。
-
-假设：
-
-- 当前 MOD：`survivor_toolkit`；
-- 可选联动对象：`mindovermatter`。
-
-目录结构：
+### 方式二：按目录组织的 `mod_interactions/`
 
 ```text
 survivor_toolkit/
-├── modinfo.json
-├── items.json
+├── mod.lua
+├── main.lua
 └── mod_interactions/
     └── mindovermatter/
         └── mom_compat.json
 ```
 
-`mom_compat.json` 只在 `mindovermatter` 已加载时读取。一般内容先加载，所有 MOD 的 `mod_interactions` 兼容内容随后加载。
+精确规则：
 
-### 精确规则
+- 只有目录名与已加载 MOD 规范 ID **完全一致**的直接子目录会被读取；
+- 普通内容先加载，所有 MOD 的 `mod_interactions/` 内容随后加载；
+- 不支持 `a/b/` 这种嵌套多 MOD 条件目录；
+- 加载来源内部会拼接成 `<mod_id>#<other_mod_id>`，因此 MOD ID 禁止包含 `#`。
 
-- `mod_interactions` 目录中的普通文件在第一阶段被忽略；
-- 只有名字与已加载 MOD ID **完全一致**的直接子目录会加载；
-- 文件可使用当前对象类型允许的继承、扩展或新定义；
-- 不支持 `mindovermatter/xedra_evolved/` 这种“同时要求两个 MOD”的多层条件目录；
-- 加载来源内部会组合成类似 `survivor_toolkit#mindovermatter` 的标识，因此普通 MOD ID 禁止包含 `#`。
+## 3. 避免 ID 冲突与保护存档
 
-需要三个 MOD 同时存在的联动，应重新设计为其中一个兼容层只依赖已知对象，或明确建立专门兼容 MOD；不要假装多层目录受支持。
+- **统一前缀**：所有自有物品、配方、怪物、事件 Handler 与任务 ID 使用独立前缀（如 `st_practice_beacon`、`st_welcome`、`st_task_pulse`），发布前先核对核心库与热门 MOD；
+- **严禁序列化瞬态句柄**：`ccb.state` 与 `ccb.tasks` 严禁存入 `GameHandle`、`MapTileToken` 或 Lua 函数；只存稳定字符串 ID、`TripointCoord` 与受限标量/稠密数组；
+- **升级定时任务载荷**：当新版本 MOD 修改了持久任务的 `payload` 结构，注册迁移回调避免旧存档崩溃：
 
-## 避免 ID 冲突
+```lua
+local ccb = require("ccb")
 
-所有自有对象使用稳定前缀：
-
-```text
-MOD ID: survivor_toolkit
-对象前缀: st_
-
-st_practice_beacon
-st_recipe_group_tools
-st_eoc_initialize
+ccb.runtime.migrate_task_payload("st_pulse_tick", 1, 2, function(payload)
+    payload.stage = payload.stage or 1
+    return payload
+end)
 ```
 
-不要使用过短的 `test_item`、`new_monster`。在发布前对 CCB 核心、内置 MOD 和计划兼容的第三方 MOD 搜索相同 ID。
+修改稳定性风险从低到高排序：
 
-## 更新时保护存档
+1. 调整描述、本地化文本或非持久数值；
+2. 增加可选字段或向后兼容的 `ccb.state` 键（需提供默认值）；
+3. 修改会进入存档的物品属性或容器结构；
+4. 删除或重命名已进入存档的稳定 ID（无迁移数据时应保留过渡兼容定义）；
+5. 直接从既有存档移除被世界依赖的整个 MOD。
 
-### 安全程度从高到低
+## 4. 组合测试矩阵与 CCB / CDDA 边界
 
-1. 调整描述、显示名或不持久化的数值；
-2. 给现有对象增加兼容字段；
-3. 修改会影响已生成实例的数据；
-4. 删除或重命名已经进入存档的 ID；
-5. 移除世界依赖的整个 MOD。
-
-修改稳定 ID 前先研究当前对象类型的迁移机制。CCB 核心有 `data/core/mod_migrations.json` 等迁移设施，但并非所有对象和第三方发布方式都有自动迁移。没有明确迁移路径时，保留旧对象为 obsolete/兼容壳，或把破坏性变化放进明确的大版本并提供操作说明。
-
-### 测试升级路径
-
-准备至少两份世界：
-
-- **新世界**：验证当前版本从零加载；
-- **升级世界**：用上一发布版创建并保存，再换到新版本加载。
-
-检查角色物品、地图、车辆、任务、怪物、配方解锁和跨 MOD 对象。测试使用副本，不在唯一存档上直接升级。
-
-## CCB 与 CDDA 的兼容边界
-
-CCB 会同步一部分 CDDA 数据结构，但也有自有功能和 MOD API：
-
-- 标称支持 CCB 时，以当前 CCB `master` 和发布版测试；
-- 不要因为某字段在 CDDA 新版存在，就假设目标 CCB 版本已经包含；
-- 也不要因为第三方 CDDA 教程未提到，就忽略 CCB 已有能力；
-- 同时支持两个项目时，用各自实际加载测试证明，不只写“理论兼容”；
-- CCB 专属字段应在 README 明确标记，避免 CDDA 玩家误装。
-
-## 组合测试矩阵
-
-| 组合 | 必测 |
+| 组合 | 必测内容 |
 |---|---|
-| `dda + 当前 MOD` | 基础加载与玩法 |
-| `dda + 每个硬依赖 + 当前 MOD` | 依赖顺序 |
-| `dda + 可选对象 + 当前 MOD` | `mod_interactions` 内容 |
-| 当前 MOD + 声明冲突对象 | 选择界面正确阻止或提示 |
-| 上一版存档 + 新版 MOD | 升级兼容 |
-| 干净 CCB 安装 + 发布包 | 安装说明和打包结构 |
+| `ccb/dda + 当前 MOD` | 基础 `--check-mods`、加载与核心玩法 |
+| `ccb/dda + 每个硬依赖 + 当前 MOD` | 依赖加载顺序与引用有效性 |
+| `ccb/dda + 可选对象 + 当前 MOD` | `is_mod_active` 与 `mod_interactions` 兼容逻辑 |
+| `当前 MOD + 冲突对象` | MOD 列表正确提示或阻止同时启用 |
+| `上一版存档副本 + 新版 MOD` | 读档、定时任务迁移与旧物品可用性 |
+
+CCB 保留独立的 `Lua Platform v1` 公共契约与架构边界（详见 [ccb_platform_v1.d.lua ↗](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/data/lua/types/ccb_platform_v1.d.lua)）。不要直接假设 CDDA 上游 JSON/EOC 写法在 CCB 中可用；若同步上游内容，先按 [CDDA JSON + EOC 迁入速查表 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/cdda-eoc-migration/) 改写后再实测。
 
 下一课：[测试与发布](./test-and-publish)

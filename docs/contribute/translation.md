@@ -53,7 +53,7 @@ CCB 使用 gettext 流程。当前仓库中的关键入口包括：
 | `.github/workflows/build-translations.yml` | 构建翻译资源 |
 | `.tx/config` | 指向 CCB 自有 Transifex 组织、项目与资源 |
 
-新增 C++ 或 JSON 文本时，按 `doc/TRANSLATING.md` 使用正确的翻译类型、复数和上下文注释。MOD 本地化另见 `doc/TRANSLATING_MOD.md`。
+新增 C++ 或静态数据文本时，请按 [CCB-Docs：翻译流程 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/resources/translation/) 与 [本地化运行时 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/cpp/localization/) 使用正确的翻译函数、复数与上下文注释；Lua Platform v1 MOD 中使用 `ccb.content.text(...)` 与 `ccb.content.plural_text(...)` 标记延迟翻译文本。
 
 ```bash
 cd lang

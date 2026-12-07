@@ -18,7 +18,7 @@ CCB 游戏数据定义“应该显示什么”，CCB_UNDEAD_PEOPLE 贴图仓库�
 - **sprite**：显示某个 ID 的 PNG 像素图。
 - **贴图定义**：把游戏 ID 与 sprite 关联的 JSON。
 
-完整格式、旋转、多格和组合规则以 CCB 仓库 `doc/TILESET.md` 为准。
+完整格式、旋转、多格和组合规则以 [CCB-Docs：Tileset ↗](https://crimsoncrossbunker.github.io/CCB-Docs/resources/tiles/) 为准。
 
 ## 美术贡献流程
 

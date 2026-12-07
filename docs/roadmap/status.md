@@ -6,133 +6,68 @@ title: 当前工作大纲
 # 当前工作大纲
 
 :::info
-📊 可视化总览请查看 [CCB 开发路线](/roadmap) 页面。
+📊 可视化总览请查看 [CCB 开发路线](/roadmap) 页面；核心工程契约详见 [CCB-Docs ↗](https://crimsoncrossbunker.github.io/CCB-Docs/)。
 :::
 
-这里汇总 CCB 三条贡献线（开发 / 贴图 / 翻译）的当前状态与待办。高层方向见[开发方向与愿景](./vision)。
-
-:::info[状态如何更新]
-本页是**高层进度概览**，手动维护。颗粒度的任务（具体 issue、bug、PR）请看仓库的 [GitHub Issues](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues) 与 Pull Requests。
-:::
+这里汇总 CCB 各协作线的已交付里程碑与持续推进方向。具体 Issue 与 PR 请看仓库的 [GitHub Issues](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues) 与 Pull Requests。
 
 ---
 
-## 开发线
+## 引擎、脚本与联机基础线
 
-### 进行中
+### 已落地里程碑
+
+| 里程碑 | 状态 | 说明 |
+|---|---|---|
+| **四层单向依赖架构（L0–L3）** | ✅ 已完成 | 拆分 `core/`、`protocol/`、`sim/`、`domains/`、`activities/`、`scripting/`、`session/`、`legacy_frontends/`，`ccb_sim` 链接墙 `B0 = 0` |
+| **100% Lua Platform v1 统一与 EOC 移除** | ✅ 已完成 | `effect_on_condition` 与 Lua v5 已彻底移除；`require("ccb")`（`*.data.lua` + `main.lua` + `mod.lua`）成为唯一原生内容与玩法接口 |
+| **同构 `Character` 与非阻塞 `ChoiceSpec`** | ✅ 已完成 | 废除 `class avatar` 与核心模拟阻塞弹窗（`U1=U2=U3=U5=0`），实现 `WorldRuntime&` 双世界隔离与 `ccb_headless` 无头仿真 |
+| **SDL3 GPU 管线与多后端着色器** | ✅ 已完成 | 桌面与 Android 统一基于 SDL3（`.spv`/`.dxil`/`.msl`），`CMake + Ninja + CMakePresets.json` 为唯一构建权威，`CURSES` / `ImTui` 冻结退役 |
+| **三层测试金字塔与 `tools/agent/` 门禁** | ✅ 已完成 | `tests/standalone/`（`< 3s`）、`ccb_headless` 确定性重放、`cata_test` 与静态反巨石检查 |
+
+### 进行中与重点推进
 
 | 任务 | 状态 | 备注 |
-|------|------|------|
-| 定期同步 CDDA 上游 PR（A/B/C/D 四类） | 🟢 进行中 | 按周 cherry-pick，分批合并 |
-| 编译与 CI 维护（全平台） | 🟢 进行中 | Linux/macOS/Windows/Android |
-| 修改不合理 / 对玩家不友好数值 | 🟢 进行中 | 开发者都在群聊里，反馈很及时 |
-
-### 待办
-
-| 任务 | 优先级 | 备注 |
-|------|--------|------|
-| **性能优化 — 多线程** | 🔴 高 | 地图加载异步化、路径搜索并行化、怪物 AI 后台化 |
-| **性能优化 — 渲染** | 🔴 高 | SDL3 GPU flush 减少、draw call 合并、sprite batching |
-| **性能优化 — 存档** | 🟡 中 | 大型存档加载优化、增量保存、异步 I/O |
-| **性能优化 — 内存** | 🟡 中 | submap 缓存策略、贴图纹理内存管理 |
-| **NPC 系统 — AI 优化** | 🔴 高 | 路径搜索智能化、物品挑选逻辑改进 |
-| **NPC 系统 — 交互扩展** | 🟡 中 | 对话系统扩展、任务多样化、阵营动态化 |
-| **NPC 系统 — 基地** | 🟡 中 | 建造管理、NPC 分工自动化、营地扩展 |
-| **战斗系统 — 近战** | 🟡 中 | 武术差异化、肢体伤害细化、缴械机制 |
-| **战斗系统 — 远程** | 🟡 中 | 瞄准精度、弹道模拟 |
-| **战斗系统 — 伤害** | 🟢 低 | 伤口系统、流血/感染/骨折细化 |
-| **枪械系统 — 数据校准** | 🟡 中 | 基于真实弹道数据的伤害/射程/后座力 |
-| **枪械系统 — 配件** | 🟡 中 | 导轨/瞄具/消音器等附件兼容与效果 |
-| **枪械系统 — 弹药** | 🟢 低 | 弹种差异化、装填机制优化 |
-| **枪械系统 — 手感** | 🟢 低 | 换弹动画、射击反馈、音效 |
-| **上游同步策略调整** | 🟡 中 | 确定停止主动拉取的条件与时间节点 |
-| **自有内容 — 修仙模组（灾变仙路）** | 🟡 中 | 早期开发阶段，世界观与核心机制搭建 |
+|---|---|---|
+| **多人 Co-op 联机会话与状态同步** | 🟢 进行中 | 基于 `src/session/multiplayer/`、`PlayerSessionState` 与 `component_codec` 持续完善联机同步、物品/交易与战斗稳定性 |
+| **选择性模块化上游移植** | 🟢 进行中 | 按 `< 800L` 领域文件拆分并剥离 `g->`/`avatar`/EOC 后选择性引入上游特性与修复 |
+| **SDL3 渲染与性能持续打磨** | 🟡 高优先 | GPU 绘制优化、子图预取、大型存档加载与帧率表现 |
+| **全平台 CI 与构建矩阵维护** | 🟢 进行中 | Linux / Windows (MSYS2 & MSVC/ClangCL) / macOS / Android |
+| **NPC、战斗与特色玩法扩展** | 🟡 中优先 | 类型化对话树、AI 决策、弹道/近战平衡与 Lua Platform v1 内容生态 |
 
 ---
 
 ## 贴图线
 
-### 进行中
-
 | 任务 | 状态 | 备注 |
-|------|------|------|
-| 补全缺失贴图（地图事件、物品、怪物等） | 🟢 进行中 | 按追踪表逐项认领 |
-| 贴图质量打磨 | 🟢 进行中 | 现有贴图的风格统一与重绘 |
-| 新生物/物品贴图跟进 | 🟢 进行中 | 跟随上游新增内容补图 |
-
-### 已完成
-
-| 任务 | 状态 |
-|------|------|
-| 贴图覆盖率统计工具 `tileset_coverage.py` | ✅ |
-| 多工作表贴图追踪表 `tileset_workbook.py` | ✅ |
-| 贡献归置工具 `ingest_contributions.py`（校验/替换/备份） | ✅ |
-| UNDEAD_PEOPLE 贴图源切到 compose 模式 | ✅ |
-| CCB 专属贴图源仓库建立 | ✅ |
-
-### 待办
-
-| 任务 | 优先级 | 备注 |
-|------|--------|------|
-| 新增生物贴图（跟随上游新怪） | 🟡 中 | 持续任务 |
-| 地图事件贴图（map_extra） | 🟡 中 | 辐射区、补给点等特殊地点的视觉标识 |
-| 物品贴图补充（新武器、工具、药品） | 🟢 低 | 按追踪表逐项 |
-| 贴图自动化流水线 | 🟢 低 | 新贴图自动校验 → 归置 → PR |
+|---|---|---|
+| `tileset_coverage.py` / `tileset_workbook.py` / `ingest_contributions.py` | ✅ 已完成 | `CCB_UNDEAD_PEOPLE` compose 工作流与工作表归置工具链 |
+| 补全缺失贴图与质量打磨 | 🟢 进行中 | 地图事件（`map_extra`）、新生物、武器与工具贴图持续跟进 |
 
 ---
 
 ## 翻译线
 
-### 进行中
-
 | 任务 | 状态 | 备注 |
-|------|------|------|
-| 上游新增字符串翻译跟进 | 🟢 进行中 | 跟随每次上游同步更新 |
-
-### 已完成
-
-| 任务 | 状态 |
-|------|------|
-| 本地化文件结构：`.po` → `.mo` 编译工具链 | ✅ |
-| Transifex 配置指向 CCB 自有项目 | ✅ |
-
-### 待办
-
-| 任务 | 优先级 | 备注 |
-|------|--------|------|
-| 组织社区校对 | 🟡 中 | 已有翻译的质量审核机制 |
-| 中文本地化术语表 | 🟡 中 | 统一物品/怪物/机制的中文译名 |
+|---|---|---|
+| `.po` → `.mo` 本地化构建与 CCB Transifex 项目 | ✅ 已完成 | 与 CDDA 上游项目隔离，独立维护 CCB 词条 |
+| 新增内容翻译、术语表与社区校对 | 🟢 进行中 | 覆盖引擎文本、内置内容与 Lua Platform v1 `ccb.content.text(...)` 字符串 |
 
 ---
 
-## 宣传线
+## 文档与生态线
 
 | 任务 | 状态 | 备注 |
-|------|------|------|
-| ccb-site 文档站维护 | 🟢 进行中 | 新人教程、开发者教程、贡献指南 |
-| 社区运营（QQ 群 + Discord + Reddit） | 🟢 进行中 | 三群管理，日常答疑 |
-| 游戏实况 / 宣传视频 | ⚪ 未开始 | 需要内容创作者 |
-| 贴吧 / B 站 / NGA 宣传 | ⚪ 未开始 | 扩大中文社区影响力 |
-| 新手引导内容（视频教程、图文攻略） | ⚪ 未开始 | 降低新人门槛 |
-
----
-
-## 状态图例
-
-| 标记 | 含义 |
-|------|------|
-| ✅ 已完成 | 已交付 |
-| 🟢 进行中 | 正在做 |
-| 🟡 计划中 / 中等优先级 | 已排期或待决策 |
-| 🔴 高优先级 | 下一步重点攻克 |
-| 🟢 低优先级 | 排期靠后 |
-| ⚪ 未开始 | 尚未启动 |
+|---|---|---|
+| `CCB-Docs` 双语契约文档与 AI 索引单向同步 | ✅ 已完成 | 与主仓库 `ccb_platform_v1.d.lua`、`CMakePresets.json`、`AGENTS.md` 同步校验 |
+| 主站（`CrimsonCrossBunker.github.io`）与 `CCB-MOD` 对齐 | 🟢 进行中 | 同步 `Lua Platform v1`、四层架构与 `Responsible human` 规范 |
+| 新手与 MOD 作者视频/图文引导 | ⚪ 欢迎认领 | 需要内容创作者共建 |
 
 ---
 
 ## 想认领任务？
 
-- 找具体的 bug / 功能：[GitHub Issues](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues)
-- 想画贴图：[贴图贡献](/docs/contribute/tileset) + 贴图 QQ 群（694984594）
-- 想参与开发：[社区](/community)的开发贡献群（252513599）
-- 想参与翻译：[CCB Transifex](https://app.transifex.com/Cataclysm-Cleanwater-Bomb/cataclysm-cleanwater-bomb/dashboard/)或[翻译贡献指南](/docs/contribute/translation)
+- 找具体 Bug 或特性任务：[GitHub Issues](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues)
+- 开发架构与测试入口：[CCB-Docs 快速验证 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/validation/quickstart/)
+- 制作与登记 MOD：[制作 Lua Platform v1 MOD](/docs/mod/intro) / [CCB-MOD 目录 ↗](https://crimsoncrossbunker.github.io/CCB-MOD/)
+- 加入社区群聊：[社区入口](/community)

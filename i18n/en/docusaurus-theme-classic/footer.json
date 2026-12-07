@@ -67,6 +67,10 @@
     "message": "Game data guide",
     "description": "The label of footer link with label=游戏资料指南 linking to https://crimsoncrossbunker.github.io/CCB-GUIDE/"
   },
+  "link.item.label.CCB 开发文档": {
+    "message": "CCB developer docs",
+    "description": "The label of footer link with label=CCB 开发文档 linking to https://crimsoncrossbunker.github.io/CCB-Docs/"
+  },
   "link.item.label.CCB MOD 目录": {
     "message": "CCB MOD catalog",
     "description": "The label of footer link with label=CCB MOD 目录 linking to https://crimsoncrossbunker.github.io/CCB-MOD/"

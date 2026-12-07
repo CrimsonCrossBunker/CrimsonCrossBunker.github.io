@@ -220,6 +220,10 @@ const config = {
                 href: 'https://crimsoncrossbunker.github.io/CCB-GUIDE/',
               },
               {
+                label: 'CCB 开发文档',
+                href: 'https://crimsoncrossbunker.github.io/CCB-Docs/',
+              },
+              {
                 label: 'CCB MOD 目录',
                 href: 'https://crimsoncrossbunker.github.io/CCB-MOD/',
               },
@@ -235,7 +239,7 @@ const config = {
       prism: {
         theme: prismThemes.github,
         darkTheme: prismThemes.dracula,
-        additionalLanguages: ['json', 'bash', 'cpp'],
+        additionalLanguages: ['json', 'bash', 'cpp', 'lua'],
       },
     }),
 };

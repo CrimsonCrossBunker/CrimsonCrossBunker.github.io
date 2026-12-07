@@ -6,117 +6,70 @@ title: 开发方向与愿景
 # 开发方向与愿景
 
 :::info
-📊 可视化总览请查看 [CCB 开发路线](/roadmap) 页面。
+📊 可视化总览请查看 [CCB 开发路线](/roadmap) 页面；架构与开发契约详见 [CCB-Docs ↗](https://crimsoncrossbunker.github.io/CCB-Docs/)。
 :::
 
 ## CCB 是什么
 
-**Cataclysm: Cleanwater Bomb (CCB)** 是基于 [Cataclysm: Dark Days Ahead (CDDA)](https://github.com/CleverRaven/Cataclysm-DDA) 的一个分支。我们持续同步上游的内容与修复，同时加入自有特性，并专注于**简体中文社区**的使用体验。
+**Cataclysm: Cleanwater Bomb (CCB)** 是独立演进的 Cataclysm 分支。我们保留末日生存的核心深度，同时通过四层解耦架构、**Lua Platform v1** 原生扩展平台与 **SDL3 GPU** 图形管线重塑工程底座，并专注于**简体中文社区**的使用与创作体验。
 
-## 与上游的关系
+## 技术底座与上游关系
 
 ```mermaid
 flowchart LR
-    CDDA[CleverRaven/Cataclysm-DDA] -->|定期同步已合并 PR| CCB[CCB master]
-    CBN[Cataclysm-BN] -.->|选择性移植特性| CCB
-    CCB --> Release[发布版本]
-    CCB --> CN[中文本地化 + 贴图]
+    UP["CDDA / CBN 兼容来源"] -->|"按需选择性模块化移植"| CCB["CCB master (L0-L3 四层架构)"]
+    CCB -->|"CMake + Ninja + SDL3"| Release["桌面与 Android 发布版"]
+    CCB -->|"Lua Platform v1"| Mods["CCB-MOD 原生 Lua 生态"]
+    CCB -->|"单向同步"| Docs["CCB-Docs / CCB-GUIDE"]
 ```
 
-- **跟随 CDDA**：定期从上游同步内容、机制修复、模组更新，保持与主线接轨。
-- **借鉴 BN**：从 Cataclysm-BN 等分支选择性移植受欢迎的特性。
-- **自有方向**：在同步之外，做我们认为值得做的改进。
+- **选择性模块化移植**：不再盲目整块合并上游巨石 diff，而是按需从 CDDA、Cataclysm-BN 等兼容来源挑选特性，先按 `< 800` 行领域模块拆分，剥离 `g->`、`avatar`、阻塞弹窗与 EOC 后接入 `WorldRuntime&`、`ChoiceSpec` 与 `Lua Platform v1`。
+- **100% Lua Platform v1 统一**：全面移除 `effect_on_condition`（EOC）与旧版 Lua v5，`require("ccb")`（`*.data.lua` + `main.lua` + `mod.lua`）成为唯一原生内容与玩法接口；静态 JSON 仅保留用于引擎底层配置与遗留兼容。
+- **四层隔离与联机基础**：以 `L0 core/protocol` → `L1 sim/domains/activities`（`WorldRuntime&` / `ccb_sim` / `ccb_headless`）→ `L2 scripting/session`（含 Co-op 联机会话基础）→ `L3 legacy_frontends` 实现无全局状态、无阻塞、可确定性重放的模拟内核。
 
 ---
 
-## 大体方向
+## 核心方向
 
-### 1. 上游同步策略
-
-持续跟进 CDDA 上游的合并 PR，按类别分批 cherry-pick：
-
-- **A 类** — 内容 / JSON 修复（物品、配方、地图生成、文本）
-- **B 类** — C++ 机制（游戏逻辑、平衡性、AI）
-- **C 类** — 模组内容（Xedra Evolved、Magiclysm 等）
-- **D 类** — 构建 / CI / 渲染 / 平台支持
-
-**停止点**：当 CCB 自有特性与上游产生不可调和的设计分歧，或维护同步成本超过收益时，将逐步停止主动拉取，转为按需选择性移植。上游同步不是永久策略，是一个阶段性过渡手段。
-
-### 2. 性能优化
-
-CCB 的长期性能目标：让大存档、密集场景、长时间游玩的体验流畅。
+### 1. 引擎架构与无头 / 多人协同演进
 
 | 子方向 | 说明 |
-|--------|------|
-| **多线程** | 地图加载、路径搜索、怪物 AI 等可并行化的计算移到后台线程，减少主线程阻塞 |
-| **渲染优化** | SDL3 渲染管线优化（GPU flush 减少、draw call 合并、sprite batching） |
-| **存档加载** | 存档 I/O 异步化，大型存档加载时间优化，增量保存 |
-| **内存占用** | 减少冗余数据副本，submap 缓存策略优化，贴图纹理内存管理 |
-| **贴图渲染** | 像素小地图性能、生物动画平滑化、瓦片热路径优化 |
-| **编译性能** | 预编译头维护、ccache 集成、并行编译优化 |
+|---|---|
+| **四层单向依赖墙** | 保持 `ccb_sim` 零 UI/前端依赖（`B0 = 0`）、`src/` 根目录冻结与反巨石尺寸限制（`.cpp <= 800L`） |
+| **同构角色与非阻塞协议** | 废除 `class avatar`，以 `Character + PlayerSessionState` 与 `ChoiceSpec` 驱动交互和重入 |
+| **无头仿真与回放** | 通过 `ccb_headless` 进行确定性种子步进、回归回放与零 UI 自动化测试 |
+| **多人 Co-op 联机基础** | 推进 `src/session/multiplayer/` 状态同步、实体绑定与客户端/主机协调能力 |
 
-### 3. NPC 系统
-
-NPC 是末日生存的核心体验，当前 CDDA 的 NPC 系统仍有大量提升空间。
+### 2. SDL3 GPU 渲染与性能
 
 | 子方向 | 说明 |
-|--------|------|
-| **NPC AI 优化** | 路径搜索、物品挑选、战斗决策的智能化和性能优化 |
-| **NPC 交互** | 对话系统扩展，任务多样性，阵营关系动态化 |
-| **NPC 基地** | 基地建造与管理、NPC 分工自动化、营地扩展 |
-| **NPC 生存** | NPC 自主觅食、医疗、躲避威胁的行为完善 |
+|---|---|
+| **SDL3 统一图形后端** | 全桌面及 Android 统一使用 SDL3 >= 3.4.0，配合 `.spv`/`.dxil`/`.msl` 多后端着色器管线（`CURSES` / `ImTui` 已冻结退役） |
+| **渲染与加载优化** | 改进 draw call、纹理批处理、大型存档序列化（`component_codec`）与异步预取表现 |
+| **三层快速验证** | 维持 Tier 1 `tests/standalone/`（`< 3s`）→ Tier 2 `ccb_headless` → Tier 3 `cata_test` 的快速反馈闭环 |
 
-### 4. 战斗系统
-
-战斗是游戏最频繁的操作，需要打磨手感和平衡性。
+### 3. Lua Platform v1 与 MOD 生态
 
 | 子方向 | 说明 |
-|--------|------|
-| **近战系统** | 武术风格差异化，肢体伤害细化，击退/摔倒/缴械机制 |
-| **远程系统** | 瞄准精度计算，弹道模拟，曳光弹效果（已部分落地） |
-| **伤害系统** | 伤口系统，流血/感染/骨折的医学仿真 |
-| **护甲系统** | 护甲穿透计算，部位防护覆盖，耐久度与修理 |
+|---|---|
+| **唯一原生扩展平台** | 通过 `ccb.content`、`ccb.runtime`、`ccb.services`、`ccb.dialogue`、`ccb.state` 与 `ccb.tasks` 统一支撑全部玩法扩展 |
+| **开发者工具链** | 提供 `create_lua_mod.py`、`mod_sdk.py`（`ccb_platform_v1.d.lua` LuaLS 类型声明）、`inspect_state.py` 与 0 秒重编验证 |
+| **生态目录协同** | 通过 `CCB-MOD` 与 Catapult 分发经过验证的 Lua Platform v1 MOD |
 
-### 5. 枪械系统
-
-基于现实枪械数据的精细化改造。
+### 4. 内容打磨、本地化与社区
 
 | 子方向 | 说明 |
-|--------|------|
-| **枪械数据** | 基于真实弹道数据的伤害/射程/后座力校准 |
-| **配件系统** | 导轨、瞄具、消音器、握把等附件的正确兼容与效果 |
-| **弹药系统** | 弹种差异化（穿甲/空尖/曳光），装填机制优化 |
-| **枪械手感** | 换弹动画、射击反馈、音效匹配 |
-
-### 6. 宣传与社区
-
-| 子方向 | 说明 |
-|--------|------|
-| **文档站点** | 维护 ccb-site 文档站，降低新人入门门槛 |
-| **视频宣传** | 游戏实况、更新日志视频、新手教程视频 |
-| **贴吧 / Reddit** | 定期发布更新公告、招募贡献者 |
-| **QQ 社区** | 多群运营（交流 / 开发 / 贴图），新人引导 |
-| **Discord** | 国际化社区维护，与 CDDA 社区保持联系 |
+|---|---|
+| **NPC 与战斗体验** | 扩展类型化 NPC 对话、营地管理、AI 决策、近远程战斗与枪械手感 |
+| **贴图与翻译流水线** | 持续补全 `CCB_UNDEAD_PEOPLE` 贴图，并依托 Transifex 与本地化工具链保持简中文本质量 |
+| **双语文档与门户导航** | `CCB-Docs` 单向同步源码契约并维护 AI 索引，主站提供玩家、MOD 与贡献者入口 |
 
 ---
-
-## 持续任务（不分阶段，永远在做）
-
-| 任务 | 说明 |
-|------|------|
-| 上游 PR 同步 | 每周跟进 CDDA master，分类 cherry-pick |
-| CI 维护 | 保证全平台（Linux/macOS/Windows/Android）构建通过 |
-| 贴图补全 | 持续填补 UNDEAD_PEOPLE 缺失贴图 |
-| 翻译更新 | 跟进上游新增字符串的简体中文翻译 |
-| Bug 修复 | 处理社区反馈的崩溃和逻辑错误 |
-| 代码审查 | Review 贡献者的 PR，保持代码质量 |
 
 ## 我们的原则
 
-- **稳定优先**：同步上游时编译验证、分批合并，不把破坏性改动直接塞进 master。
-- **社区驱动**：方向由社区共同决定，贴图、翻译、内容都欢迎贡献。
-- **工具化**：能用工具自动化的协作流程就工具化（如贴图归置），降低参与门槛。
+- **契约与测试优先**：以可复现测试、静态架构门禁与真实 `Responsible human` 审查保障主干稳定。
+- **反巨石与模块化**：严禁在超大文件继续堆叠逻辑，坚持先拆分再扩展。
+- **开放协作**：代码、Lua MOD、像素图、翻译与文档各有清晰可验证的参与路径。
 
-## 参与进来
-
-想推动某个方向？欢迎到[社区](/community)讨论，或直接通过[贡献指南](/docs/contribute/intro)动手。当前在做的具体工作见[工作大纲](./status)。
+想推动某个方向？欢迎到[社区](/community)讨论，或直接通过[贡献指南](/docs/contribute/intro)动手。当前各线状态见[工作大纲](./status)。
