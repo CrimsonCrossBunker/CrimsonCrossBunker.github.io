@@ -16,7 +16,7 @@ description: 使用 Lua Platform v1（ccb.content）定义物品、配方、怪�
 
 | 阶段 / 文件 | 主要接口 | 适用场景 |
 |---|---|---|
-| **Stage 1：有序静态数据**（`*.data.lua`，需在 `mod.lua` 启用 `ordered_data_files = true`） | `ccb.content.define_item`、`define_recipe`、`define_monster`、`define_mapgen` 等 | 纯静态声明数据，支持引擎 FlatBuffer 缓存加速冷启动 |
+| **Stage 1：有序静态数据**（`*.data.lua`，需在 `mod.lua` 启用 `ordered_data_files = true`） | `ccb.content.define_item`、`define_construction`、`define_monster`、`define_mapgen` 等 | 纯静态声明数据，支持引擎 FlatBuffer 缓存加速冷启动 |
 | **Stage 2：事务化构造器**（`main.lua` 及其 `require` 的子模块） | `ccb.content.Item`、`Recipe`、`Requirement`、`Monster` + `ccb.content.add(...)` | 链式构造对象并绑定 `on_use` / `on_complete` 运行时回调；校验失败自动逆序回滚 |
 
 详细机制见 [两阶段生命周期与运行时架构 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/lifecycle-and-architecture/)。
