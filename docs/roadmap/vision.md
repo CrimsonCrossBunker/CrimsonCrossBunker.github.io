@@ -6,21 +6,21 @@ title: 开发方向与愿景
 # 开发方向与愿景
 
 :::info
-📊 可视化总览请查看 [CCB 开发路线](/roadmap) 页面；架构与开发契约详见 [CCB-Docs ↗](https://crimsoncrossbunker.github.io/CCB-Docs/)。
+✨ 已落地玩法特色与上游 CDDA 对比请查看 [游戏特色与进化全景](/features)；可视化路线请查看 [《净化协议》开发路线](/roadmap)；架构与开发契约详见 [CCB-Docs ↗](https://crimsoncrossbunker.github.io/CCB-Docs/)。
 :::
 
-## CCB 是什么
+## 《大灾变：净化协议》是什么
 
-**Cataclysm: Cleanwater Bomb (CCB)** 是独立演进的 Cataclysm 分支。我们保留末日生存的核心深度，同时通过四层解耦架构、**Lua Platform v1** 原生扩展平台与 **SDL3 GPU** 图形管线重塑工程底座，并专注于**简体中文社区**的使用与创作体验。
+**《大灾变：净化协议》（Cataclysm: Cleanwater Bomb）** 是独立演进的大灾变分支。我们保留末日生存的核心深度，同时通过四层解耦架构、**Lua Platform v1** 原生扩展平台与 **SDL3 GPU** 图形管线重塑工程底座，并专注于**简体中文社区**的使用与创作体验。
 
 ## 技术底座与上游关系
 
 ```mermaid
 flowchart LR
-    UP["CDDA / CBN 兼容来源"] -->|"按需选择性模块化移植"| CCB["CCB master (L0-L3 四层架构)"]
-    CCB -->|"CMake + Ninja + SDL3"| Release["桌面与 Android 发布版"]
-    CCB -->|"Lua Platform v1"| Mods["CCB-MOD 原生 Lua 生态"]
-    CCB -->|"单向同步"| Docs["CCB-Docs / CCB-GUIDE"]
+    UP["CDDA / CBN 兼容来源"] -->|"按需选择性模块化移植"| MAIN["《大灾变：净化协议》主干 (L0-L3 四层架构)"]
+    MAIN -->|"CMake + Ninja + SDL3"| Release["桌面与 Android 发布版"]
+    MAIN -->|"Lua Platform v1"| Mods["CCB-MOD 原生 Lua 生态"]
+    MAIN -->|"单向同步"| Docs["CCB-Docs / CCB-GUIDE"]
 ```
 
 - **选择性模块化移植**：不再盲目整块合并上游巨石 diff，而是按需从 CDDA、Cataclysm-BN 等兼容来源挑选特性，先按 `< 800` 行领域模块拆分，剥离 `g->`、`avatar`、阻塞弹窗与 EOC 后接入 `WorldRuntime&`、`ChoiceSpec` 与 `Lua Platform v1`。
@@ -44,7 +44,8 @@ flowchart LR
 
 | 子方向 | 说明 |
 |---|---|
-| **SDL3 统一图形后端** | 全桌面及 Android 统一使用 SDL3 >= 3.4.0，配合 `.spv`/`.dxil`/`.msl` 多后端着色器管线（`CURSES` / `ImTui` 已冻结退役） |
+| **SDL3 统一图形后端与实验性 3D** | 全桌面及 Android 统一使用 SDL3 >= 3.4.0 与多后端着色器管线（`CURSES` / `ImTui` 已退役），支持 GPU 彩色光照、动态爆炸视效与实验性现代 3D 远景渲染 |
+| **下一代 SDL3 + RmlUi 图形 UI** | 基于已完成的四层规则解耦（`L0–L3`），逐步替换历史字符网格外壳，推进现代化图形界面与交互体验 |
 | **渲染与加载优化** | 改进 draw call、纹理批处理、大型存档序列化（`component_codec`）与异步预取表现 |
 | **三层快速验证** | 维持 Tier 1 `tests/standalone/`（`< 3s`）→ Tier 2 `ccb_headless` → Tier 3 `cata_test` 的快速反馈闭环 |
 
@@ -60,6 +61,7 @@ flowchart LR
 
 | 子方向 | 说明 |
 |---|---|
+| **真实世界、载具与长线建设** | 深化北美 GIS 真实地理世界、0.125m 亚格刚体载具动力总成，并向工业化生产与家园重建等长线生存玩法演进 |
 | **NPC 与战斗体验** | 扩展类型化 NPC 对话、营地管理、AI 决策、近远程战斗与枪械手感 |
 | **贴图与翻译流水线** | 持续补全 `CCB_UNDEAD_PEOPLE` 贴图，并依托 Transifex 与本地化工具链保持简中文本质量 |
 | **双语文档与门户导航** | `CCB-Docs` 单向同步源码契约并维护 AI 索引，主站提供玩家、MOD 与贡献者入口 |

@@ -1,0 +1,241 @@
+.main {
+  padding-top: 4.5rem;
+  padding-bottom: 6rem;
+}
+
+.main section + section {
+  margin-top: 5rem;
+}
+
+.heading {
+  margin-bottom: 1.8rem;
+}
+
+.heading span,
+.cta span,
+.modBox span {
+  color: var(--ccb-cyan);
+  font: 0.72rem var(--ccb-font-code);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.heading h2 {
+  margin: 0.45rem 0 0;
+  font-size: clamp(1.85rem, 3.6vw, 2.4rem);
+}
+
+.heading p {
+  max-width: 760px;
+  margin: 0.7rem 0 0;
+  color: var(--ccb-muted);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.statCard {
+  margin: 0;
+  padding: 1.35rem 1.4rem;
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius);
+  background: var(--ccb-panel);
+}
+
+.statValue {
+  display: block;
+  color: var(--ccb-cyan);
+  font: 700 clamp(1.8rem, 3vw, 2.35rem) / 1.15 var(--ccb-font-code);
+  letter-spacing: 0.02em;
+}
+
+.statLabel {
+  margin: 0.55rem 0 0.35rem;
+  font-size: 1rem;
+}
+
+.statCard p {
+  margin: 0;
+  color: var(--ccb-muted);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.pillarsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.pillarCard {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius);
+  background: var(--ccb-panel);
+}
+
+.pillarCard header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.35rem;
+  font: 0.72rem var(--ccb-font-code);
+}
+
+.pillarCard header b {
+  color: var(--ccb-cyan);
+  letter-spacing: 0.12em;
+}
+
+.pillarCard header span {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius-sm);
+  color: var(--ccb-amber);
+}
+
+.pillarCard h3 {
+  margin: 0 0 0.65rem;
+  font-size: 1.2rem;
+}
+
+.pillarCard p {
+  margin: 0;
+  color: var(--ccb-muted);
+  line-height: 1.78;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius);
+  background: var(--ccb-panel);
+}
+
+.compareTable {
+  width: 100%;
+  min-width: 720px;
+  margin: 0;
+  border-collapse: collapse;
+}
+
+.compareTable th,
+.compareTable td {
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--ccb-line);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.72;
+}
+
+.compareTable thead th {
+  color: var(--ccb-cyan);
+  background: var(--ccb-bg-soft);
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+}
+
+.compareTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.compareTable tbody tr:nth-child(2n) {
+  background: rgba(141, 245, 210, 0.025);
+}
+
+.dimCell {
+  width: 19%;
+  font-weight: 700;
+  color: var(--ifm-heading-color);
+}
+
+.cddaCell {
+  width: 31%;
+  color: var(--ccb-muted);
+}
+
+.ccbCell {
+  width: 50%;
+  color: var(--ccb-text);
+}
+
+.modBox {
+  padding: 1.8rem;
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius);
+  background: var(--ccb-panel);
+}
+
+.modBox h2 {
+  margin: 0.45rem 0 0.9rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.modBox p {
+  margin: 0 0 1rem;
+  color: var(--ccb-muted);
+  line-height: 1.78;
+}
+
+.modList {
+  margin: 0 0 1.4rem;
+  padding-left: 1.25rem;
+  color: var(--ccb-text);
+}
+
+.modList li + li {
+  margin-top: 0.65rem;
+}
+
+.modActions,
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 4.5rem;
+  padding: 2rem;
+  border: 1px solid var(--ccb-line-strong);
+  border-radius: var(--ccb-radius);
+  background: linear-gradient(120deg, rgba(141, 245, 210, 0.08), transparent);
+}
+
+.cta h2 {
+  margin: 0.45rem 0;
+}
+
+.cta p {
+  margin: 0;
+  color: var(--ccb-muted);
+}
+
+@media (max-width: 996px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .statsGrid,
+  .pillarsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .cta {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

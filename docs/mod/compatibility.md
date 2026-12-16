@@ -33,7 +33,7 @@ return ccb.ModDefinition {
 - `dependencies` 会强制调整加载顺序，确保前置 MOD 先完成注册；
 - 核心内容可使用 `"dda"`（引擎通过 `mod_id_compat.h` 透明映射到核心包 `"ccb"`）；
 - 不要把可选联动写成硬依赖，也不能出现自依赖或 `A → B → A` 循环依赖；
-- `version` 用于作者标注与展示，加载器不会按语义版本号自动拒绝依赖；请在 README 写明测试过的 CCB commit 与依赖版本；
+- `version` 用于作者标注与展示，加载器不会按语义版本号自动拒绝依赖；请在 README 写明测试过的《大灾变：净化协议》commit 与依赖版本；
 - 只有两个 MOD 确实无法共存时才填写 `conflicts`。
 
 ## 2. 条件联动：`ccb.content.is_mod_active` 与 `mod_interactions`
@@ -91,7 +91,7 @@ end)
 4. 删除或重命名已进入存档的稳定 ID（无迁移数据时应保留过渡兼容定义）；
 5. 直接从既有存档移除被世界依赖的整个 MOD。
 
-## 4. 组合测试矩阵与 CCB / CDDA 边界
+## 4. 组合测试矩阵与《净化协议》/ CDDA 边界
 
 | 组合 | 必测内容 |
 |---|---|
@@ -101,6 +101,6 @@ end)
 | `当前 MOD + 冲突对象` | MOD 列表正确提示或阻止同时启用 |
 | `上一版存档副本 + 新版 MOD` | 读档、定时任务迁移与旧物品可用性 |
 
-CCB 保留独立的 `Lua Platform v1` 公共契约与架构边界（详见 [ccb_platform_v1.d.lua ↗](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/data/lua/types/ccb_platform_v1.d.lua)）。不要直接假设 CDDA 上游 JSON/EOC 写法在 CCB 中可用；若同步上游内容，先按 [CDDA JSON + EOC 迁入速查表 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/cdda-eoc-migration/) 改写后再实测。
+《大灾变：净化协议》保留独立的 `Lua Platform v1` 公共契约与架构边界（详见 [ccb_platform_v1.d.lua ↗](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/data/lua/types/ccb_platform_v1.d.lua)）。不要直接假设 CDDA 上游 JSON/EOC 写法在《净化协议》中可用；若同步上游内容，先按 [CDDA JSON + EOC 迁入速查表 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/cdda-eoc-migration/) 改写后再实测。
 
 下一课：[测试与发布](./test-and-publish)

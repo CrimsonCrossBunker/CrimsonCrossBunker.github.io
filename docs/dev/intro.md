@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: 开发者教程总览
-description: 理解 CCB 四层架构（L0–L3）、SDL3 与 Lua Platform v1，并导航至 CCB-Docs 核心开发文档。
+description: 理解《大灾变：净化协议》四层架构（L0–L3）、SDL3 与 Lua Platform v1，并导航至 CCB-Docs 核心开发文档。
 ---
 
 # 开发者教程
@@ -10,7 +10,7 @@ description: 理解 CCB 四层架构（L0–L3）、SDL3 与 Lua Platform v1，�
 **适合**：准备修改 C++17 引擎、构建系统、Native Lua 绑定或基础设施的贡献者　·　**前置**：Git 与命令行基础　·　**权威手册**：[CCB-Docs 双语开发文档 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/)
 :::
 
-现代 CCB 采用 **C++17 + SDL3 + Lua Platform v1（`require("ccb")`）** 技术栈，并将核心引擎重整为**四层单向依赖架构（L0–L3）**。本栏目提供快速入门与路由；完整架构规范、构建细节与门禁契约以 [CCB-Docs](https://crimsoncrossbunker.github.io/CCB-Docs/) 及主仓库 `AGENTS.md` 为准。
+现代《大灾变：净化协议》采用 **C++17 + SDL3 + Lua Platform v1（`require("ccb")`）** 技术栈，并将核心引擎重整为**四层单向依赖架构（L0–L3）**。本栏目提供快速入门与路由；完整架构规范、构建细节与门禁契约以 [CCB-Docs](https://crimsoncrossbunker.github.io/CCB-Docs/) 及主仓库 `AGENTS.md` 为准。
 
 ## 四层单向依赖架构（L0 → L3）
 

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: 提交 Issue
-description: 从检索、复现和导出存档开始，提交一份能被开发者处理的 CCB Bug 或功能建议。
+description: 从检索、复现和导出存档开始，提交一份能被开发者处理的《大灾变：净化协议》Bug 或功能建议。
 ---
 
 # 提交 Issue
@@ -10,7 +10,7 @@ description: 从检索、复现和导出存档开始，提交一份能被开发�
 **完成标志**：维护者不用反复追问版本、存档和复现条件，就能判断问题类型并开始复现或讨论
 :::
 
-CCB 的 Issue 只在 [CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues) 提交。游戏 Bug 和功能建议使用不同模板；翻译、一般提问和只需直接修改的错别字有各自入口。
+《大灾变：净化协议》的 Issue 只在 [CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues) 提交。游戏 Bug 和功能建议使用不同模板；翻译、一般提问和只需直接修改的错别字有各自入口。
 
 ## 先选择正确入口
 
@@ -18,7 +18,7 @@ CCB 的 Issue 只在 [CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb](https://gith
 |---|---|
 | 游戏崩溃、存档异常、机制没有按设计工作 | [问题反馈 / Bug Report](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues/new?template=bug_report.yml) |
 | 想改变现有设计、增加机制或内容 | [功能建议 / Feature Proposal](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues/new?template=feature_proposal.yml) |
-| 在线翻译、术语或校对 | [CCB Transifex 项目](https://app.transifex.com/Cataclysm-Cleanwater-Bomb/cataclysm-cleanwater-bomb/dashboard/) |
+| 在线翻译、术语或校对 | [《净化协议》Transifex 项目](https://app.transifex.com/Cataclysm-Cleanwater-Bomb/cataclysm-cleanwater-bomb/dashboard/) |
 | 能直接修复的错别字或小型内容改动 | 直接提交 [PR](./pull-requests)，无需先建 Issue |
 | 安装、玩法或一般使用问题 | 先到[社区](/community)提问 |
 | 网站文档有误 | 到[网站仓库](https://github.com/CrimsonCrossBunker/CrimsonCrossBunker.github.io/issues)反馈或直接修改 |
@@ -29,7 +29,7 @@ CCB 的 Issue 只在 [CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb](https://gith
 
 ## 提交前的五项检查
 
-1. **更新版本**：尽量在最新 CCB 测试版本复现。版本过旧的问题可能已经修复。
+1. **更新版本**：尽量在最新《净化协议》测试版本复现。版本过旧的问题可能已经修复。
 2. **搜索重复**：分别搜索关键词、报错文本、物品名和机制名；找到相同 Issue 时补充信息，不要重开。
 3. **缩小 MOD 范围**：在备份存档后，确认问题是否由第三方 MOD 引起。能在只启用核心内容的世界复现最有价值。
 4. **准备最小复现**：把存档停在“加载后按几步就出现问题”的状态，删除无关步骤。
@@ -37,7 +37,7 @@ CCB 的 Issue 只在 [CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb](https://gith
 
 ## Bug：按模板逐项准备
 
-CCB 当前 Bug 模板位于仓库的 [`.github/ISSUE_TEMPLATE/bug_report.yml`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/ISSUE_TEMPLATE/bug_report.yml)。以下字段都应具体填写。
+《净化协议》当前 Bug 模板位于仓库的 [`.github/ISSUE_TEMPLATE/bug_report.yml`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/ISSUE_TEMPLATE/bug_report.yml)。以下字段都应具体填写。
 
 ### 1. 标题
 
@@ -95,7 +95,7 @@ CCB 当前 Bug 模板位于仓库的 [`.github/ISSUE_TEMPLATE/bug_report.yml`](h
 照模板完整提供：
 
 - 操作系统与版本；
-- CCB 游戏版本或完整 Git 提交；
+- 《净化协议》游戏版本或完整 Git 提交；
 - SDL3 图形版或 `ccb_headless` 无头模式；
 - 游戏语言；
 - 已加载 MOD 的完整列表。
@@ -110,7 +110,7 @@ CCB 当前 Bug 模板位于仓库的 [`.github/ISSUE_TEMPLATE/bug_report.yml`](h
 
 ## 功能建议：先描述问题，再提出方案
 
-CCB 当前建议模板位于 [`feature_proposal.yml`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/ISSUE_TEMPLATE/feature_proposal.yml)，核心不是“列愿望”，而是让社区判断需求、收益和实现范围。
+《净化协议》当前建议模板位于 [`feature_proposal.yml`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/ISSUE_TEMPLATE/feature_proposal.yml)，核心不是“列愿望”，而是让社区判断需求、收益和实现范围。
 
 ### 必填内容
 
@@ -119,7 +119,7 @@ CCB 当前建议模板位于 [`feature_proposal.yml`](https://github.com/Crimson
 3. **替代方案**：说明临时绕过方式、较小范围方案或为什么现有机制不够。
 4. **补充依据**：原型图、现实资料、相似机制、数值样例或概念验证。
 
-一个可讨论的建议应当具体、可实现并符合 CCB 方向。大型系统可以先写最小可交付阶段，不要把多个互不依赖的愿望塞进一个 Issue。
+一个可讨论的建议应当具体、可实现并符合《净化协议》方向。大型系统可以先写最小可交付阶段，不要把多个互不依赖的愿望塞进一个 Issue。
 
 ## 提交之后
 
@@ -133,4 +133,4 @@ Issue 的类型、状态、技术栈和模块标签见[标签与分流规则](./
 
 ## 维护依据
 
-本页按 CCB 当前仓库的 [`ISSUES.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/ISSUES.md)、[`LABELS.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/LABELS.md)、[Issue 模板](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/tree/master/.github/ISSUE_TEMPLATE)与 [CCB-Docs：第一次贡献 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/getting-started/first-contribution/) 编写。字段发生冲突时，以 GitHub 新建 Issue 页面实际显示的模板为准。
+本页按《净化协议》当前仓库的 [`ISSUES.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/ISSUES.md)、[`LABELS.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/LABELS.md)、[Issue 模板](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/tree/master/.github/ISSUE_TEMPLATE)与 [CCB-Docs：第一次贡献 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/getting-started/first-contribution/) 编写。字段发生冲突时，以 GitHub 新建 Issue 页面实际显示的模板为准。

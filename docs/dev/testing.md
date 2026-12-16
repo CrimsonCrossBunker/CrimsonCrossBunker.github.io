@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: 测试与调试
-description: 使用 CCB 三层快速测试金字塔与 tools/agent 静态门禁完成精准验证。
+description: 使用《大灾变：净化协议》三层快速测试金字塔与 tools/agent 静态门禁完成精准验证。
 ---
 
 # 测试与调试
@@ -14,7 +14,7 @@ description: 使用 CCB 三层快速测试金字塔与 tools/agent 静态门禁�
 
 ## 1. 三层快速测试金字塔
 
-CCB 将绝大多数日常回归收敛在秒级、低内存的隔离测试中：
+《净化协议》将绝大多数日常回归收敛在秒级、低内存的隔离测试中：
 
 | 层级 | 入口与目标 | 典型耗时与特性 | 适用场景 |
 |---|---|---|---|
@@ -54,7 +54,7 @@ python3 -m unittest discover -s tools/lua_api -p 'test_*.py'
 
 ## 3. 调试与故障定位要点
 
-- **先复现再修**：记录 CCB commit、CMake preset、存档副本、MOD 列表、`--seed` 与 `debug.log` 中的第一条有效错误；
+- **先复现再修**：记录《净化协议》commit、CMake preset、存档副本、MOD 列表、`--seed` 与 `debug.log` 中的第一条有效错误；
 - **隔离状态检查**：使用 `python3 tools/lua_api/inspect_state.py <world>/lua_platform_world.json --mod <ID>` 只读排查持久 Lua 状态；
 - **内存越界排查**：在 `tests/standalone/` 开启 `-fsanitize=address,undefined` 快速定位，代价远低于全游戏重编。
 

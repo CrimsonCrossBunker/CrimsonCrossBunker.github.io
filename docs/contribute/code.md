@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: 代码贡献
-description: 沿 CCB 四层架构、CMake 构建与三层测试金字塔完成代码开发与 PR 提交。
+description: 沿《大灾变：净化协议》四层架构、CMake 构建与三层测试金字塔完成代码开发与 PR 提交。
 ---
 
 # 代码贡献
@@ -13,7 +13,7 @@ description: 沿 CCB 四层架构、CMake 构建与三层测试金字塔完成�
 ## 开始前
 
 1. 在 Issue、路线图或社区中选择一个边界明确的问题；较大设计先讨论范围。
-2. 先阅读主仓库根 [`AGENTS.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/AGENTS.md)、目标子系统嵌套 `AGENTS.md` 与 [CCB 项目架构与四层边界 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/architecture/overview/)。
+2. 先阅读主仓库根 [`AGENTS.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/AGENTS.md)、目标子系统嵌套 `AGENTS.md` 与 [《大灾变：净化协议》项目架构与四层边界 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/architecture/overview/)。
 3. 按[开发者教程](/docs/dev/intro)使用 `CMake + Ninja + CMakePresets.json` 完成环境配置和一次基线构建。
 4. 为任务建立独立功能分支，先写下可复现现状、受影响层级（`L0`–`L3`）和验收条件。
 

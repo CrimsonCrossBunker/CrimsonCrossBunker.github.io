@@ -1,12 +1,12 @@
 ---
 sidebar_position: 1
 title: Create a MOD
-description: Build CCB MODs with Lua Platform v1 (require("ccb")), CCB's sole native content and scripting interface.
+description: 'Build Cataclysm: Cleanwater Bomb MODs with Lua Platform v1 (require("ccb")), the sole native content and scripting interface.'
 ---
 
-# Create a CCB MOD
+# Create a Cataclysm: Cleanwater Bomb MOD
 
-CCB uses **Lua Platform v1** (`local ccb = require("ccb")`) as its sole native content and scripting interface:
+Cataclysm: Cleanwater Bomb uses **Lua Platform v1** (`local ccb = require("ccb")`) as its sole native content and scripting interface:
 
 - **Content definitions** (`ccb.content`) define items, recipes, armor, monsters, mutations, bionics, mapgen, and more in `main.lua` or ordered `*.data.lua` files.
 - **Gameplay & runtime logic** (`ccb.runtime`, `ccb.services`, `ccb.dialogue`, `ccb.state`, `ccb.tasks`) handles events, synchronous hooks, NPC dialogues, persistent scoped state, and cross-save scheduled tasks.
@@ -17,7 +17,7 @@ CCB uses **Lua Platform v1** (`local ccb = require("ccb")`) as its sole native c
 | Zero-to-running Lua Platform v1 guide | [Lua Platform v1: Quickstart ↗](https://crimsoncrossbunker.github.io/CCB-Docs/en/api/lua/v1/overview/) |
 | Two-stage lifecycle & runtime architecture | [Lifecycle & Runtime Architecture ↗](https://crimsoncrossbunker.github.io/CCB-Docs/en/api/lua/v1/lifecycle-and-architecture/) |
 | Inspect the authoritative LuaLS contract | [ccb_platform_v1.d.lua ↗](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/data/lua/types/ccb_platform_v1.d.lua) |
-| Browse or install MODs | [CCB MOD hub](/en/mods) |
+| Browse or install MODs | [Cataclysm: Cleanwater Bomb MOD Hub](/en/mods) |
 | Register a community MOD from your own repository | [Community registration guide ↗](https://github.com/CrimsonCrossBunker/CCB-MOD/blob/main/docs/register.en.md) |
 
 ## Minimal Layout
@@ -27,10 +27,10 @@ A minimal Lua Platform v1 MOD contains only a root `main.lua`. An optional root 
 ```lua
 local ccb = require("ccb")
 assert(ccb.platform_version == 1,
-    "Requires CCB Lua Platform v1; got " .. tostring(ccb.platform_version))
+    "Requires Cataclysm: Cleanwater Bomb Lua Platform v1; got " .. tostring(ccb.platform_version))
 
 ccb.runtime.handler("welcome", function()
-    ccb.services.message("My first CCB Lua Platform v1 MOD is running.")
+    ccb.services.message("My first Cataclysm: Cleanwater Bomb Lua Platform v1 MOD is running.")
 end, 1)
 
 ccb.runtime.on("world_ready", "welcome")
@@ -45,7 +45,7 @@ ccb.runtime.on("world_ready", "welcome")
 - [Monsters, Special Attacks, Item Groups & Mapgen ↗](https://crimsoncrossbunker.github.io/CCB-Docs/en/api/lua/v1/cookbook/monsters-and-mapgen/)
 - [NPC Dialogue Trees, Factions, Camps & Missions ↗](https://crimsoncrossbunker.github.io/CCB-Docs/en/api/lua/v1/cookbook/dialogue-and-missions/)
 - [Event Hooks, Interception, State & Co-op Multiplayer ↗](https://crimsoncrossbunker.github.io/CCB-Docs/en/api/lua/v1/cookbook/hooks-state-and-coop/)
-- [Migrating CDDA JSON + EOC to CCB Lua Platform v1 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/en/api/lua/v1/cookbook/cdda-eoc-migration/)
+- [Migrating CDDA JSON + EOC to Cataclysm: Cleanwater Bomb Lua Platform v1 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/en/api/lua/v1/cookbook/cdda-eoc-migration/)
 
 ### 7-Volume Generated API Reference
 
@@ -57,4 +57,4 @@ ccb.runtime.on("world_ready", "welcome")
 6. [State, Tasks, and Presentation (`ccb.state` / `ccb.tasks` / `ccb.presentation`) ↗](https://crimsoncrossbunker.github.io/CCB-Docs/en/api/lua/v1/reference/state-tasks-presentation/)
 7. [Complete Class and Function Index ↗](https://crimsoncrossbunker.github.io/CCB-Docs/en/api/lua/v1/reference/class-index/)
 
-Use Catapult to install catalog MODs. When publishing your own, provide a versioned ZIP, the CCB versions you tested, `lua_api: 1`, maintainers, and an issue tracker. See [Mod compatibility ↗](https://crimsoncrossbunker.github.io/CCB-Docs/en/compatibility/mods/) for dependency and ID stability rules.
+Use Catapult to install catalog MODs. When publishing your own, provide a versioned ZIP, the Cataclysm: Cleanwater Bomb versions you tested, `lua_api: 1`, maintainers, and an issue tracker. See [Mod compatibility ↗](https://crimsoncrossbunker.github.io/CCB-Docs/en/compatibility/mods/) for dependency and ID stability rules.

@@ -7,10 +7,10 @@ description: 使用 Lua Platform v1（ccb.content）定义物品、配方、怪�
 # 使用 ccb.content 定义内容
 
 :::info[本课目标]
-**完成标志**：理解 CCB 两阶段内容定义模型，用纯 Lua 写出一个物品与一条配方，并通过 `--check-mods` 与游戏内制作验证
+**完成标志**：理解《大灾变：净化协议》两阶段内容定义模型，用纯 Lua 写出一个物品与一条配方，并通过 `--check-mods` 与游戏内制作验证
 :::
 
-在 CCB 中，**Lua Platform v1（`ccb.content`）** 是定义游戏内容的原生入口，不再使用 `effect_on_condition`（EOC）或 `doc/JSON/` 旧式手动字段拼装。
+在《净化协议》中，**Lua Platform v1（`ccb.content`）** 是定义游戏内容的原生入口，不再使用 `effect_on_condition`（EOC）或 `doc/JSON/` 旧式手动字段拼装。
 
 ## 1. 两阶段内容模型（`*.data.lua` 与 `main.lua`）
 
@@ -23,7 +23,7 @@ description: 使用 Lua Platform v1（ccb.content）定义物品、配方、怪�
 
 ## 2. 从真实契约查起
 
-不要凭记忆猜测字段或沿用旧版 CDDA JSON 写法。在 CCB 源码仓库中按需查询权威接口与内置示例：
+不要凭记忆猜测字段或沿用旧版 CDDA JSON 写法。在《净化协议》源码仓库中按需查询权威接口与内置示例：
 
 ```bash
 rg -n "class ItemDefinitionOptions|class RecipeDefinitionOptions" data/lua/types/ccb_platform_v1.d.lua
@@ -113,10 +113,10 @@ beacon_content.register(ccb)
 | 怪物、特殊攻击、物品掉落组与程序化地图生成 | [怪物、特殊攻击、掉落组与地图生成 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/monsters-and-mapgen/) | `Monster`、`MonsterAttack`、`extend_item_group`、`define_mapgen` |
 | 类型化 NPC 对话树、派系、营地与任务 | [NPC 对话树、阵营、营地与任务 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/dialogue-and-missions/) | `ccb.dialogue`、`Faction`、`Mission`、`ccb.services.camps` |
 | 事件订阅、行为拦截、持久状态与多人协同规范 | [事件钩子、交互拦截、持久状态与多人协同 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/hooks-state-and-coop/) | `ccb.runtime.on` / `hook`、`ccb.state`、Co-op 所有权规则 |
-| 将上游 CDDA JSON 与 EOC 改写迁入 CCB | [CDDA JSON + EOC 迁入 CCB Lua 速查表 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/cdda-eoc-migration/) | CDDA JSON / EOC 到 Lua Platform v1 逐项对照表 |
+| 将上游 CDDA JSON 与 EOC 改写迁入《净化协议》 | [CDDA JSON + EOC 迁入《净化协议》Lua 速查表 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/cdda-eoc-migration/) | CDDA JSON / EOC 到 Lua Platform v1 逐项对照表 |
 
 :::note[静态 JSON 的定位]
-JSON 在 CCB 中仅保留用于引擎底层配置（UI、按键、配色、字体等）及遗留静态内容兼容（如部分尚未迁完的 `mapgen` / `vehicles` 静态定义），**EOC 已完全移除**。详情参阅 [JSON 契约总览 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/json/overview/)。
+JSON 在《净化协议》中仅保留用于引擎底层配置（UI、按键、配色、字体等）及遗留静态内容兼容（如部分尚未迁完的 `mapgen` / `vehicles` 静态定义），**EOC 已完全移除**。详情参阅 [JSON 契约总览 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/json/overview/)。
 :::
 
 下一课：[调试与验证](./debugging)

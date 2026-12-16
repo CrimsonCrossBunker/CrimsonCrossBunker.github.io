@@ -1,16 +1,16 @@
 ---
 sidebar_position: 1
 title: MOD 制作入口
-description: 使用唯一原生脚本与内容接口 Lua Platform v1（require("ccb")）开发并发布 CCB MOD。
+description: 使用唯一原生脚本与内容接口 Lua Platform v1（require("ccb")）开发并发布《大灾变：净化协议》MOD。
 ---
 
 # MOD 制作入口
 
 :::info[路线档案]
-**适合**：想制作 CCB MOD 的创作者　·　**前置**：会编辑文本文件（零 C++ 基础即可）　·　**最终成果**：一个通过校验并可登记到 CCB-MOD 的 Lua Platform v1 MOD
+**适合**：想制作《大灾变：净化协议》MOD 的创作者　·　**前置**：会编辑文本文件（零 C++ 基础即可）　·　**最终成果**：一个通过校验并可登记到 CCB-MOD 的 Lua Platform v1 MOD
 :::
 
-CCB 当前只有一套原生内容定义与玩法脚本接口：**Lua Platform v1**（`local ccb = require("ccb")`）。
+《净化协议》当前只有一套原生内容定义与玩法脚本接口：**Lua Platform v1**（`local ccb = require("ccb")`）。
 
 - 一个最小 MOD 只需要根目录 `main.lua`，可选的根目录 `mod.lua` 返回 `ccb.ModDefinition { ... }` 声明元数据与依赖；
 - `ccb.content` 负责物品、配方、怪物、职业、地图生成等声明式内容定义；
@@ -22,7 +22,7 @@ CCB 当前只有一套原生内容定义与玩法脚本接口：**Lua Platform v
 | 10 分钟写出第一个 Lua Platform v1 MOD | [创建第一个 Lua Platform v1 MOD](./first-mod) |
 | 在 `CCB-Docs` 查看官方零基础入门 | [Lua Platform v1：从零到运行 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/overview/) |
 | 理解两阶段加载与生命周期架构 | [两阶段生命周期与运行时架构 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/lifecycle-and-architecture/) |
-| 找 MOD、安装 MOD | [CCB MOD 中心](/mods) |
+| 找 MOD、安装 MOD | [《净化协议》MOD 中心](/mods) |
 | 登记作者仓库中的民间 MOD | [民间 MOD 登记说明 ↗](https://github.com/CrimsonCrossBunker/CCB-MOD/blob/main/docs/register.zh-Hans.md) |
 
 ## 本站 MOD 学习路线
@@ -48,7 +48,7 @@ CCB 当前只有一套原生内容定义与玩法脚本接口：**Lua Platform v
 | [怪物、特殊攻击、掉落组与地图生成 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/monsters-and-mapgen/) | `Monster`、特殊攻击、`extend_item_group`、`define_mapgen` 与刷怪 |
 | [NPC 对话树、阵营、营地与任务 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/dialogue-and-missions/) | `ccb.dialogue` 类型化对话树、阵营、营地扩展与任务 |
 | [事件钩子、交互拦截、持久状态与多人协同 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/hooks-state-and-coop/) | `ccb.runtime.on` / `hook`、`ccb.state` 与 Co-op Actor 所有权规范 |
-| [CDDA JSON + EOC 迁入 CCB Lua 速查表 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/cdda-eoc-migration/) | 将上游 CDDA JSON 与 `effect_on_condition` 对照改写为 Lua Platform v1 |
+| [CDDA JSON + EOC 迁入《净化协议》Lua 速查表 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/cdda-eoc-migration/) | 将上游 CDDA JSON 与 `effect_on_condition` 对照改写为 Lua Platform v1 |
 
 ### 7 卷生成式 API 参考
 
@@ -70,17 +70,17 @@ CCB 当前只有一套原生内容定义与玩法脚本接口：**Lua Platform v
 | 扩展引擎底层能力或修改渲染/输入管线 | C++17（L0–L3 四层架构）+ Native 绑定 |
 
 :::warning[勿使用已移除接口]
-不要为新 MOD 使用已移除的 **EOC（`effect_on_condition`）**、**Lua API v5**、`game.*` 全局表、能力权限清单或 `modinfo.json` 格式。所有公开签名以 CCB 主仓库 [`data/lua/types/ccb_platform_v1.d.lua`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/data/lua/types/ccb_platform_v1.d.lua) 为准。
+不要为新 MOD 使用已移除的 **EOC（`effect_on_condition`）**、**Lua API v5**、`game.*` 全局表、能力权限清单或 `modinfo.json` 格式。所有公开签名以《净化协议》主仓库 [`data/lua/types/ccb_platform_v1.d.lua`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/data/lua/types/ccb_platform_v1.d.lua) 为准。
 :::
 
 ## 事实来源与仓库入口
 
 发生文档与代码不一致时，按以下权威顺序核对，并在[提交 Issue](/docs/contribute/issues)反馈：
 
-1. **当前 CCB 源码与测试**：`src/scripting/lua_platform/` 与 `src/domains/systems/mod_manager*.cpp`；
+1. **当前《净化协议》源码与测试**：`src/scripting/lua_platform/` 与 `src/domains/systems/mod_manager*.cpp`；
 2. **Lua Platform v1 契约与声明**：`data/lua/types/ccb_platform_v1.d.lua`、`data/lua/reference/ccb_platform_api_v1.json`、`data/lua/LUA_FIRST_PLATFORM.md`；
 3. **内置完整示例与脚手架**：`data/mods/Lua_First_Example/`、`tools/create_lua_mod.py`、`tools/lua_api/mod_sdk.py`；
 4. **[CCB-Docs 双语开发文档 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/)**；
-5. 本站中文入门教程（第三方文章和旧版 CDDA 教程不能覆盖 CCB 当前契约）。
+5. 本站中文入门教程（第三方文章和旧版 CDDA 教程不能覆盖《净化协议》当前契约）。
 
 从[创建第一个 Lua Platform v1 MOD](./first-mod)开始。

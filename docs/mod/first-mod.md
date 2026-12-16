@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: 创建第一个 Lua Platform v1 MOD
-description: 在 CCB 中建立 main.lua 与可选 mod.lua，配置 LuaLS 智能补全并通过命令行加载检查。
+description: 在《大灾变：净化协议》中建立 main.lua 与可选 mod.lua，配置 LuaLS 智能补全并通过命令行加载检查。
 ---
 
 # 创建第一个 Lua Platform v1 MOD
@@ -14,11 +14,11 @@ description: 在 CCB 中建立 main.lua 与可选 mod.lua，配置 LuaLS 智能�
 
 ## 1. 选择安装位置
 
-CCB 会扫描内置 MOD 目录与用户 MOD 目录：
+《净化协议》会扫描内置 MOD 目录与用户 MOD 目录：
 
 | 位置 | 适合 |
 |---|---|
-| 源码仓库 `data/mods/<目录>/` | 准备提交进 CCB 的内置 MOD |
+| 源码仓库 `data/mods/<目录>/` | 准备提交进《净化协议》的内置 MOD |
 | 游戏安装目录 `mods/<目录>/` | 便携安装、随这份游戏一起移动 |
 | `USER_DIR/mods/<目录>/` | 个人开发与测试 MOD，游戏更新时不易被覆盖 |
 
@@ -40,7 +40,7 @@ Lua Platform v1 MOD **不需要** `modinfo.json`、`manifest.json` 或单独的 
 ```lua
 local ccb = require("ccb")
 assert(ccb.platform_version == 1,
-    "需要 CCB Lua Platform v1，当前为 " .. tostring(ccb.platform_version))
+    "需要《大灾变：净化协议》Lua Platform v1，当前为 " .. tostring(ccb.platform_version))
 
 ccb.runtime.handler("st_welcome", function()
     ccb.services.message("幸存者工具箱已通过 Lua Platform v1 加载。")
@@ -65,7 +65,7 @@ local ccb = require("ccb")
 return ccb.ModDefinition {
     id = "survivor_toolkit",
     name = ccb.content.text("幸存者工具箱"),
-    description = ccb.content.text("用于学习 CCB Lua Platform v1 的小型 MOD。"),
+    description = ccb.content.text("用于学习《净化协议》Lua Platform v1 的小型 MOD。"),
     category = "items",
     version = "0.1.0",
     authors = { "你的名字" },
@@ -94,7 +94,7 @@ return ccb.ModDefinition {
 
 ## 4. 配置 VS Code / LuaLS 智能补全
 
-CCB 主仓库提供 [`data/lua/types/ccb_platform_v1.d.lua`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/data/lua/types/ccb_platform_v1.d.lua) 完整 LuaLS 类型声明，配合官方工具可一键获得补全与参数诊断：
+《净化协议》主仓库提供 [`data/lua/types/ccb_platform_v1.d.lua`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/data/lua/types/ccb_platform_v1.d.lua) 完整 LuaLS 类型声明，配合官方工具可一键获得补全与参数诊断：
 
 ```bash
 # 方式一：直接从完整模板创建新 MOD（自动生成 .luarc.json 与 .ccb-sdk/）
@@ -110,7 +110,7 @@ python3 tools/lua_api/mod_sdk.py check /tmp/ccb-mod-test/mods/survivor_toolkit
 
 ## 5. 命令行加载验证
 
-先检查 Lua 语法，再用隔离用户目录让 CCB 实际校验该 MOD：
+先检查 Lua 语法，再用隔离用户目录让《净化协议》实际校验该 MOD：
 
 ```bash
 # 1. 本地 Lua 语法检查

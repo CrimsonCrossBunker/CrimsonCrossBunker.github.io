@@ -1,16 +1,16 @@
 ---
 sidebar_position: 4
 title: macOS 构建说明（SDL3 + CMake）
-description: 在 macOS 上使用 SDL3 依赖栈与 CMake + Ninja 构建 CCB 图形版与无头模拟目标。
+description: 在 macOS 上使用 SDL3 依赖栈与 CMake + Ninja 构建《大灾变：净化协议》图形版与无头模拟目标。
 ---
 
 # macOS 构建说明（SDL3 + CMake）
 
 :::info[技术栈变更提示]
-CCB 已全面迁移至 **SDL3 + CMake + Ninja + `CMakePresets.json`**。旧版 `SDL2`、`USE_SDL3=OFF` 与 `CURSES` / `ImTui` 构建路径均已退役，请勿继续沿用旧参数。
+《大灾变：净化协议》已全面迁移至 **SDL3 + CMake + Ninja + `CMakePresets.json`**。旧版 `SDL2`、`USE_SDL3=OFF` 与 `CURSES` / `ImTui` 构建路径均已退役，请勿继续沿用旧参数。
 :::
 
-通用构建与验证规则以 [CCB-Docs：构建 CCB ↗](https://crimsoncrossbunker.github.io/CCB-Docs/build/overview/) 与 [平台矩阵 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/platforms/matrix/) 为准。
+通用构建与验证规则以 [CCB-Docs：构建《净化协议》 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/build/overview/) 与 [平台矩阵 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/platforms/matrix/) 为准。
 
 ## 1. 工具链与 SDL3 依赖
 
@@ -26,11 +26,11 @@ xcode-select --install
 brew install cmake ninja pkg-config gettext
 ```
 
-3. **SDL3 依赖栈**：CCB 桌面图形版需要 **SDL3 (>= 3.4.0)**、`SDL3_image`、`SDL3_ttf` 与 `SDL3_mixer`（以及着色器编译链）。官方 macOS CI 的完整通用库编译参数与编解码依赖配置见主仓库 [`.github/actions/setup-sdl3-stack-macos/action.yml`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/actions/setup-sdl3-stack-macos/action.yml)，本地可安装或按相同前缀编译并将前缀加入 `CMAKE_PREFIX_PATH` 与 `PKG_CONFIG_PATH`。
+3. **SDL3 依赖栈**：《净化协议》桌面图形版需要 **SDL3 (>= 3.4.0)**、`SDL3_image`、`SDL3_ttf` 与 `SDL3_mixer`（以及着色器编译链）。官方 macOS CI 的完整通用库编译参数与编解码依赖配置见主仓库 [`.github/actions/setup-sdl3-stack-macos/action.yml`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/actions/setup-sdl3-stack-macos/action.yml)，本地可安装或按相同前缀编译并将前缀加入 `CMAKE_PREFIX_PATH` 与 `PKG_CONFIG_PATH`。
 
 ## 2. 使用 CMake + Ninja Out-of-Tree 配置与编译
 
-在 CCB 仓库根目录执行（构建产物统一放入 `out/build/`，不污染源码树）：
+在《净化协议》仓库根目录执行（构建产物统一放入 `out/build/`，不污染源码树）：
 
 ```bash
 # 配置图形版（SDL3 + 音频 + 本地化）

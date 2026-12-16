@@ -30,10 +30,10 @@ description: 完成 Lua Platform v1 发布清单、README、许可声明、干�
 ### 发布质量
 
 - [ ] `mod.lua` 中的 `id`、`name`、`version`、`authors`、`maintainers`、`dependencies`、`conflicts` 与 `category` 准确；
-- [ ] README 明确说明适配的 CCB commit/版本及 `lua_api: 1`；
+- [ ] README 明确说明适配的《大灾变：净化协议》commit/版本及 `lua_api: 1`；
 - [ ] 许可证允许分发全部 Lua 代码、文本、贴图与音频素材；
 - [ ] 压缩包内不包含本地存档、`debug.log`、缓存（如 `.luarc.json`/`.ccb-sdk/` 非运行时必需，建议打包时清理或按规范保留）及多余嵌套层；
-- [ ] 在一份全新的 CCB 安装中完全按公开 README 重装验证过。
+- [ ] 在一份全新的《净化协议》安装中完全按公开 README 重装验证过。
 
 ## 2. 推荐发布结构
 
@@ -54,7 +54,7 @@ survivor_toolkit/
 建议包含：
 
 1. **MOD 定位**：一句话说明功能与边界；
-2. **支持基线**：测试过的 CCB 版本号/commit 与 `Lua Platform v1`（不要只写含糊的“最新版”）；
+2. **支持基线**：测试过的《净化协议》版本号/commit 与 `Lua Platform v1`（不要只写含糊的“最新版”）；
 3. **安装路径**：解压后如何放入 `USER_DIR/mods/`，确保内层直接可见 `main.lua` / `mod.lua`；
 4. **启用与依赖**：新世界还是旧世界、所需依赖及各自来源；
 5. **兼容与冲突**：声明冲突、可选联动与已知限制；
@@ -65,11 +65,11 @@ survivor_toolkit/
 
 第三方开源 MOD 可按 CCB-MOD 规范登记展示，供玩家通过 Catapult 浏览安装：
 
-- 浏览目录：[CCB MOD 目录 ↗](https://crimsoncrossbunker.github.io/CCB-MOD/)
+- 浏览目录：[《净化协议》MOD 目录 ↗](https://crimsoncrossbunker.github.io/CCB-MOD/)
 - 登记流程：[民间 MOD 登记说明 ↗](https://github.com/CrimsonCrossBunker/CCB-MOD/blob/main/docs/register.zh-Hans.md)
 - 在线申请页：[提交收录草稿 ↗](https://crimsoncrossbunker.github.io/CCB-MOD/submit.html)
 
-## 5. 申请成为 CCB 内置 MOD（`data/mods/`）
+## 5. 申请成为《净化协议》内置 MOD（`data/mods/`）
 
 随游戏本体发布的内置 MOD 位于 `data/mods/`，会带来全仓 CI、契约校验和长期维护责任：
 

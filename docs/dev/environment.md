@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: 准备开发环境
-description: 配置 CCB Fork、功能分支、CMake compile_commands.json 与 LuaLS 开发环境。
+description: 配置《大灾变：净化协议》Fork、功能分支、CMake compile_commands.json 与 LuaLS 开发环境。
 ---
 
 # 准备开发环境
@@ -23,7 +23,7 @@ git remote add upstream https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwat
 git fetch upstream
 ```
 
-约定：`origin` 指向你的个人 Fork，`upstream` 指向 CCB 官方仓库。
+约定：`origin` 指向你的个人 Fork，`upstream` 指向《净化协议》官方仓库。
 
 ## 2. 每个任务一个分支
 

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: 标签与分流规则
-description: CCB Issue 与 PR 的类型、状态、技术栈、模块标签，以及自动分类和维护规则。
+description: 《大灾变：净化协议》Issue 与 PR 的类型、状态、技术栈、模块标签，以及自动分类和维护规则。
 ---
 
 # Issue 与 PR 标签规则
@@ -34,7 +34,7 @@ Issue 提交者通常不需要自己添加标签。先把模板填写完整，�
 
 ### 第二步：判断有效性和影响
 
-Bug 至少要有可复现步骤、实际结果、期望结果和版本信息。分流优先级遵循 CCB 主仓库的 [`ISSUES.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/ISSUES.md) 与 [`LABELS.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/LABELS.md)：
+Bug 至少要有可复现步骤、实际结果、期望结果和版本信息。分流优先级遵循《净化协议》主仓库的 [`ISSUES.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/ISSUES.md) 与 [`LABELS.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/LABELS.md)：
 
 1. 崩溃；
 2. 存档或地图数据丢失；
@@ -43,7 +43,7 @@ Bug 至少要有可复现步骤、实际结果、期望结果和版本信息。�
 5. 明显妨碍操作的 UX 问题；
 6. 小型不一致、数值差异和错字。
 
-功能建议不按 Bug 优先级排序，而检查它是否**具体、可实现、与 CCB 方向相关**。小到直接修改更省事的内容，不长期占用 Issue，直接提交 PR。
+功能建议不按 Bug 优先级排序，而检查它是否**具体、可实现、与《净化协议》方向相关**。小到直接修改更省事的内容，不长期占用 Issue，直接提交 PR。
 
 ### 当前通用状态标签
 

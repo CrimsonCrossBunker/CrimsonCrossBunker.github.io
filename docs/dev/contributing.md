@@ -24,7 +24,7 @@ description: 遵守反巨石编码限制、Responsible human 责任制度与 CCB
 
 ## 2. `Responsible human` 与 PR 模板契约
 
-CCB 允许 AI 辅助与自动化提交，无需披露工具或模型，但每个 PR 必须指定一名真实的 **`Responsible human`**（详见 [Responsible human 政策 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/responsible-human/)）：
+《大灾变：净化协议》允许 AI 辅助与自动化提交，无需披露工具或模型，但每个 PR 必须指定一名真实的 **`Responsible human`**（详见 [Responsible human 政策 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/responsible-human/)）：
 
 - 理解修改意图、四层影响与兼容边界，亲自审阅最终完整 `git diff`；
 - 对 PR 中记录的构建与测试结果负责，严禁虚报未运行的检查；
@@ -42,7 +42,7 @@ CCB 允许 AI 辅助与自动化提交，无需披露工具或模型，但每个
 
 ## 3. `CCB-Docs` 单向同步政策
 
-CCB 已废除跨仓库 Draft PR 互锁流程，改用**主仓库自闭环合并 + `CCB-Docs` 单向拉取同步**（详见 [文档政策 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/documentation-policy/)）：
+《净化协议》已废除跨仓库 Draft PR 互锁流程，改用**主仓库自闭环合并 + `CCB-Docs` 单向拉取同步**（详见 [文档政策 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/documentation-policy/)）：
 
 1. 主仓库源码与契约 PR 通过自身 CI（含 `lua-contract`、`tools/agent/` 与测试门禁）即可独立合并，不在主仓库 `doc/` 新增说明散文；
 2. 源码合入后，由 `CCB-Docs` 从最终 commit 单向拉取权威源码信息、刷新参考页面并校验指纹。
@@ -53,4 +53,4 @@ CCB 已废除跨仓库 Draft PR 互锁流程，改用**主仓库自闭环合并 
 
 - **严禁整块合入数千行巨石 diff**：必须先拆分为 `< 800L` 领域文件；
 - 剥离 `g->`、`avatar`、阻塞式 `uilist` 及已移除的 `effect_on_condition`（EOC），改写为 `WorldRuntime&`、`ChoiceSpec` 与 `Lua Platform v1`；
-- 明确标注来源仓库、commit 范围、原作者署名、许可证以及 CCB 有意分歧，并核对 `SYNC_EXCLUDED_PRS.md`。
+- 明确标注来源仓库、commit 范围、原作者署名、许可证以及《净化协议》有意分歧，并核对 `SYNC_EXCLUDED_PRS.md`。

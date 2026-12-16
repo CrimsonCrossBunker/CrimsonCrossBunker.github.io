@@ -1,6 +1,6 @@
-# CCB 文档与社区站点
+# 《大灾变：净化协议》文档与社区站点
 
-Cataclysm: Cleanwater Bomb（CCB）的官方文档与社区网站，基于 [Docusaurus](https://docusaurus.io/) 构建，部署于 GitHub Pages。
+《大灾变：净化协议》（Cataclysm: Cleanwater Bomb）的官方文档与社区网站，基于 [Docusaurus](https://docusaurus.io/) 构建，部署于 GitHub Pages。
 
 ## 站点内容
 
@@ -11,7 +11,7 @@ Cataclysm: Cleanwater Bomb（CCB）的官方文档与社区网站，基于 [Docu
 - **开发路线** — 项目愿景与当前进度
 - **工作状态** — 开发日志与上游同步记录
 - **社区** — Discord、Reddit、QQ 群
-- **游戏资料指南** — 搜索 CCB 最新版本的物品、怪物、配方与地形数据
+- **游戏资料指南** — 搜索《净化协议》最新版本的物品、怪物、配方与地形数据
 
 ## 本地开发
 

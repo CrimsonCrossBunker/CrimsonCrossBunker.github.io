@@ -35,10 +35,10 @@ description: 根据技能和可投入时间选择代码、MOD、翻译、贴图�
 
 ## 贡献进入哪里
 
-代码与内置内容进入 CCB 主仓库；双语开发契约文档进入 [CCB-Docs](https://github.com/CrimsonCrossBunker/CCB-Docs)；第三方 MOD 目录登记进入 [CCB-MOD](https://github.com/CrimsonCrossBunker/CCB-MOD)；贴图素材主要进入 CCB_UNDEAD_PEOPLE 贴图仓库；在线翻译进入 CCB 的 Transifex 项目；门户教程进入本站仓库。不要因为它们都属于 CCB 社区就把文件提交到同一个地方。
+代码与内置内容进入《大灾变：净化协议》主仓库；双语开发契约文档进入 [CCB-Docs](https://github.com/CrimsonCrossBunker/CCB-Docs)；第三方 MOD 目录登记进入 [CCB-MOD](https://github.com/CrimsonCrossBunker/CCB-MOD)；贴图素材主要进入 CCB_UNDEAD_PEOPLE 贴图仓库；在线翻译进入《净化协议》的 Transifex 项目；门户教程进入本站仓库。不要因为它们都属于《净化协议》社区就把文件提交到同一个地方。
 
 :::tip[先交流再投入]
 较大功能、新系统、大批量翻译和整套贴图开始前，先到[社区](/community)说明想法并确认维护者需求。
 :::
 
-CCB 的仓库分工、维护角色、公开决策方式和建议渠道见[组织协作与建议](./organization)。
+《净化协议》的仓库分工、维护角色、公开决策方式和建议渠道见[组织协作与建议](./organization)。

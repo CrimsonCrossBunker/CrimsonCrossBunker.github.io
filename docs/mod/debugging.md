@@ -82,7 +82,7 @@ python3 tools/lua_api/inspect_state.py /tmp/ccb-mod-test/save/<世界名>/lua_pl
 
 提交 Bug 或请求排查时，请附上：
 
-- CCB 版本号或 Git commit；
+- 《大灾变：净化协议》版本号或 Git commit；
 - MOD 的 `mod.lua`、`main.lua`（或可复现最小片段）及完整依赖列表；
 - 实际执行的命令；
 - `debug.log` 中第一条相关错误及上下文（崩溃时一并附 `crash.log`）。
@@ -98,7 +98,7 @@ python3 tools/lua_api/inspect_state.py /tmp/ccb-mod-test/save/<世界名>/lua_pl
 
 ```markdown
 ### Test environment
-- CCB: <完整版本或 commit>
+- Game version: <《大灾变：净化协议》完整版本或 commit>
 - Platform: <系统与 SDL3 图形 / ccb_headless>
 - Mods: ccb/dda, survivor_toolkit
 - User dir: /tmp/ccb-mod-test

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: 提交 Pull Request
-description: 从 Fork、分支和反巨石审查开始，按 CCB PR 模板填写 Responsible human、验证证据与文档影响。
+description: 从 Fork、分支和反巨石审查开始，按《大灾变：净化协议》PR 模板填写 Responsible human、验证证据与文档影响。
 ---
 
 # 提交 Pull Request
@@ -10,12 +10,12 @@ description: 从 Fork、分支和反巨石审查开始，按 CCB PR 模板填写
 **完成标志**：PR 只解决一个问题，指定真实人类 `Responsible human`，`Summary`、分层验证记录、文档影响与 Issue 关联完整
 :::
 
-CCB 的代码、Lua Platform v1、底层配置、内置 MOD 与构建脚本都通过 [CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb) 的 Pull Request 合入。Fork 后从自己的仓库提交即可。
+《大灾变：净化协议》的代码、Lua Platform v1、底层配置、内置 MOD 与构建脚本都通过 [CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb) 的 Pull Request 合入。Fork 后从自己的仓库提交即可。
 
 ## 0. 开始前确认
 
 - 改动符合项目许可（CC-BY-SA 3.0 及兼容条款），你有权提交全部内容并保留原作者与来源署名；
-- **指定真实的 `Responsible human`**：CCB 允许 AI 辅助开发及自动化 PR，不强制披露工具或模型，但每个 PR **必须指定一名真实的 `Responsible human`**（详见 [Responsible human 政策 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/responsible-human/)），由其理解实现、亲自审阅完整 `git diff`、对所有报告的测试负责并回应审阅；
+- **指定真实的 `Responsible human`**：《净化协议》允许 AI 辅助开发及自动化 PR，不强制披露工具或模型，但每个 PR **必须指定一名真实的 `Responsible human`**（详见 [Responsible human 政策 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/responsible-human/)），由其理解实现、亲自审阅完整 `git diff`、对所有报告的测试负责并回应审阅；
 - 一个 PR 只处理一个问题及其必要测试与契约更新，严禁把数千行上游补丁或无关格式混入同一 PR；
 - 大型设计、破坏存档/API 兼容的修改或新内置 MOD 先通过 Issue 或社区确认范围；
 - 从最新 `master` 开始，严禁扫描、修改或提交 `obj-lua/` 与 `tests/obj-lua/`。
@@ -29,7 +29,7 @@ git remote add upstream https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwat
 git fetch upstream
 ```
 
-约定：`origin` 指向你的 Fork，`upstream` 指向 CCB 官方仓库。
+约定：`origin` 指向你的 Fork，`upstream` 指向《净化协议》官方仓库。
 
 ## 2. 更新主分支并建立任务分支
 

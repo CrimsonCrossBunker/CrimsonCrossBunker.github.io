@@ -6,10 +6,10 @@ title: 当前工作大纲
 # 当前工作大纲
 
 :::info
-📊 可视化总览请查看 [CCB 开发路线](/roadmap) 页面；核心工程契约详见 [CCB-Docs ↗](https://crimsoncrossbunker.github.io/CCB-Docs/)。
+✨ 已落地玩法特色与上游 CDDA 对比请查看 [游戏特色与进化全景](/features)；可视化总览请查看 [《净化协议》开发路线](/roadmap)；核心工程契约详见 [CCB-Docs ↗](https://crimsoncrossbunker.github.io/CCB-Docs/)。
 :::
 
-这里汇总 CCB 各协作线的已交付里程碑与持续推进方向。具体 Issue 与 PR 请看仓库的 [GitHub Issues](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues) 与 Pull Requests。
+这里汇总《大灾变：净化协议》各协作线的已交付里程碑与持续推进方向。具体 Issue 与 PR 请看仓库的 [GitHub Issues](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues) 与 Pull Requests。
 
 ---
 
@@ -23,6 +23,7 @@ title: 当前工作大纲
 | **100% Lua Platform v1 统一与 EOC 移除** | ✅ 已完成 | `effect_on_condition` 与 Lua v5 已彻底移除；`require("ccb")`（`*.data.lua` + `main.lua` + `mod.lua`）成为唯一原生内容与玩法接口 |
 | **同构 `Character` 与非阻塞 `ChoiceSpec`** | ✅ 已完成 | 废除 `class avatar` 与核心模拟阻塞弹窗（`U1=U2=U3=U5=0`），实现 `WorldRuntime&` 双世界隔离与 `ccb_headless` 无头仿真 |
 | **SDL3 GPU 管线与多后端着色器** | ✅ 已完成 | 桌面与 Android 统一基于 SDL3（`.spv`/`.dxil`/`.msl`），`CMake + Ninja + CMakePresets.json` 为唯一构建权威，`CURSES` / `ImTui` 冻结退役 |
+| **北美 GIS 世界与 0.125m 亚格刚体载具** | ✅ 已落地 · 持续拓展 | 实装北美 DEM 高程/气候/水文/洲际公路、区域越冬作物物候，以及 0.125m 亚格车体、变速箱/RPM 曲线与空调温控 |
 | **三层测试金字塔与 `tools/agent/` 门禁** | ✅ 已完成 | `tests/standalone/`（`< 3s`）、`ccb_headless` 确定性重放、`cata_test` 与静态反巨石检查 |
 
 ### 进行中与重点推进
@@ -31,7 +32,9 @@ title: 当前工作大纲
 |---|---|---|
 | **多人 Co-op 联机会话与状态同步** | 🟢 进行中 | 基于 `src/session/multiplayer/`、`PlayerSessionState` 与 `component_codec` 持续完善联机同步、物品/交易与战斗稳定性 |
 | **选择性模块化上游移植** | 🟢 进行中 | 按 `< 800L` 领域文件拆分并剥离 `g->`/`avatar`/EOC 后选择性引入上游特性与修复 |
+| **下一代 `SDL3 + RmlUi` 图形 UI 与实验性 3D 演进** | 🟡 高优先 | 基于四层解耦架构逐步推进现代化图形 UI 替换与实验性 3D 远景地形优化 |
 | **SDL3 渲染与性能持续打磨** | 🟡 高优先 | GPU 绘制优化、子图预取、大型存档加载与帧率表现 |
+| **工业化与家园重建长线玩法规划** | ⚪ 长期规划 | 面向废土中后期生产建设与社区共创内容持续演进 |
 | **全平台 CI 与构建矩阵维护** | 🟢 进行中 | Linux / Windows (MSYS2 & MSVC/ClangCL) / macOS / Android |
 | **NPC、战斗与特色玩法扩展** | 🟡 中优先 | 类型化对话树、AI 决策、弹道/近战平衡与 Lua Platform v1 内容生态 |
 
@@ -50,7 +53,7 @@ title: 当前工作大纲
 
 | 任务 | 状态 | 备注 |
 |---|---|---|
-| `.po` → `.mo` 本地化构建与 CCB Transifex 项目 | ✅ 已完成 | 与 CDDA 上游项目隔离，独立维护 CCB 词条 |
+| `.po` → `.mo` 本地化构建与《净化协议》Transifex 项目 | ✅ 已完成 | 与 CDDA 上游项目隔离，独立维护《净化协议》词条 |
 | 新增内容翻译、术语表与社区校对 | 🟢 进行中 | 覆盖引擎文本、内置内容与 Lua Platform v1 `ccb.content.text(...)` 字符串 |
 
 ---

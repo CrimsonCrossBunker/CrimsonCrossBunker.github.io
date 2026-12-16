@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: 编译游戏
-description: 使用 CCB 唯一权威构建系统 CMake + Ninja + CMakePresets.json 构建图形版、无头仿真与独立测试。
+description: 使用《大灾变：净化协议》唯一权威构建系统 CMake + Ninja + CMakePresets.json 构建图形版、无头仿真与独立测试。
 ---
 
 # 编译游戏
@@ -10,9 +10,9 @@ description: 使用 CCB 唯一权威构建系统 CMake + Ninja + CMakePresets.js
 **完成标志**：使用 `CMakePresets.json` 成功编译 `cataclysm-tiles`、`ccb_headless`、`ccb_sim` 或 `tests/standalone`
 :::
 
-**`CMake + Ninja + CMakePresets.json` 是 CCB 唯一的权威构建系统。** 传统 `Makefile`、旧 `.vcxproj` 以及 `CURSES` / `ImTui` 终端前端已处于冻结或退役状态；所有桌面图形版本均统一基于 **SDL3 >= 3.4.0** 构建。
+**`CMake + Ninja + CMakePresets.json` 是《净化协议》唯一的权威构建系统。** 传统 `Makefile`、旧 `.vcxproj` 以及 `CURSES` / `ImTui` 终端前端已处于冻结或退役状态；所有桌面图形版本均统一基于 **SDL3 >= 3.4.0** 构建。
 
-完整构建说明见：[构建 CCB（CMake + Ninja + CMakePresets） ↗](https://crimsoncrossbunker.github.io/CCB-Docs/build/overview/) 与 [平台矩阵 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/platforms/matrix/)。
+完整构建说明见：[构建《大灾变：净化协议》（CMake + Ninja + CMakePresets） ↗](https://crimsoncrossbunker.github.io/CCB-Docs/build/overview/) 与 [平台矩阵 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/platforms/matrix/)。
 
 ## 1. 核心构建目标
 
