@@ -1,144 +1,134 @@
 ---
 sidebar_position: 2
-title: 创建第一个 JSON MOD
-description: 选择正确目录，按 CCB 当前加载器支持的字段建立 modinfo.json。
+title: 创建第一个 Lua Platform v1 MOD
+description: 在《大灾变：净化协议》中建立 main.lua 与可选 mod.lua，配置 LuaLS 智能补全并通过命令行加载检查。
 ---
 
-# 创建第一个 JSON MOD
+# 创建第一个 Lua Platform v1 MOD
 
 :::info[本课目标]
-**完成标志**：重启游戏后，新建世界的 MOD 列表能找到“幸存者工具箱”，依赖自动带上 CCB 核心内容
+**完成标志**：完成 `mods/survivor_toolkit/` 目录创建、Lua 语法与 LuaLS 检查，并使用 `--userdir ... --check-mods survivor_toolkit` 成功通过加载验证
 :::
+
+从零编写一个完整入门流程，还可以直接对照官方参考：[Lua Platform v1：从零到运行 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/overview/)。
 
 ## 1. 选择安装位置
 
-CCB 当前 `mod_manager::refresh_mod_list()` 会加载游戏 MOD 目录和用户 MOD 目录：
+《净化协议》会扫描内置 MOD 目录与用户 MOD 目录：
 
 | 位置 | 适合 |
 |---|---|
-| 源码仓库 `data/mods/<目录>/` | 准备提交进 CCB 的内置 MOD |
-| 游戏安装目录 `mods/<目录>/` | 便携安装、和这一份游戏一起移动 |
-| `USER_DIR/mods/<目录>/` | 玩家个人 MOD，游戏更新时更不容易被覆盖 |
+| 源码仓库 `data/mods/<目录>/` | 准备提交进《净化协议》的内置 MOD |
+| 游戏安装目录 `mods/<目录>/` | 便携安装、随这份游戏一起移动 |
+| `USER_DIR/mods/<目录>/` | 个人开发与测试 MOD，游戏更新时不易被覆盖 |
 
-`USER_DIR` 的实际位置受平台、打包方式和 `--userdir` 参数影响。不能确定时，用独立用户目录启动测试，或查看当前游戏的路径与日志，不要照搬其他平台的绝对路径。
-
-本教程使用：
+推荐目录结构：
 
 ```text
 mods/
 └── survivor_toolkit/
-    └── modinfo.json
+    ├── main.lua
+    └── mod.lua        # 可选，用于显式声明 ID、版本与依赖
 ```
 
-游戏会递归查找名为 `modinfo.json` 的文件。目录多套一层本身不一定有问题，但发布包应保持结构简单，让玩家不会安装成 `mods/survivor_toolkit/survivor_toolkit/modinfo.json` 而找不到预期内容。
+Lua Platform v1 MOD **不需要** `modinfo.json`、`manifest.json` 或单独的 `lua/` 子目录。若省略 `mod.lua`，引擎默认以目录名 `survivor_toolkit` 作为 MOD ID、以 `main.lua` 作为入口。
 
-## 2. 写入最小可用元数据
+## 2. 编写最小入口 `main.lua`
 
-在 `modinfo.json` 写入：
+在 `mods/survivor_toolkit/main.lua` 写入：
 
-```json
-[
-  {
-    "type": "MOD_INFO",
-    "id": "survivor_toolkit",
-    "name": "幸存者工具箱",
-    "authors": [ "你的名字" ],
-    "maintainers": [ "你的 GitHub 用户名" ],
-    "description": "用于学习 CCB JSON MOD 的小型内容包。",
-    "category": "items",
-    "version": "0.1.0",
-    "dependencies": [ "dda" ]
-  }
-]
+```lua
+local ccb = require("ccb")
+assert(ccb.platform_version == 1,
+    "需要《大灾变：净化协议》Lua Platform v1，当前为 " .. tostring(ccb.platform_version))
+
+ccb.runtime.handler("st_welcome", function()
+    ccb.services.message("幸存者工具箱已通过 Lua Platform v1 加载。")
+end, 1)
+
+ccb.runtime.on("world_ready", "st_welcome")
 ```
 
-`type`、`id` 和 `name` 是最小必要信息。`dependencies: [ "dda" ]` 使用的是 CCB 当前核心模组 `data/mods/dda/modinfo.json` 中真实存在的 ID。
+这里做了三件事：
 
-## 3. 理解每个字段
+1. 通过唯一入口 `require("ccb")` 取得当前 MOD 专属的 `CcbPlatformV1` 表，并校验 `ccb.platform_version == 1`；
+2. 用 `ccb.runtime.handler(id, callback, payload_version)` 注册命名回调；
+3. 用 `ccb.runtime.on("world_ready", "st_welcome")` 订阅世界就绪生命周期事件，并在进入世界后输出提示。
 
-CCB 当前 `src/mod_manager.cpp` 实际读取以下字段：
+## 3. 编写可选元数据 `mod.lua`
 
-| 字段 | 必需 | 作用 |
-|---|---:|---|
-| `type` | 是 | 必须是 `MOD_INFO`，其他对象会被元数据扫描忽略 |
-| `id` | 是 | 全局唯一稳定 ID；不能包含 `#`，还要能安全用于文件夹路径 |
-| `name` | 是 | MOD 列表显示名，可使用翻译对象 |
-| `authors` | 否 | 内容作者列表 |
-| `maintainers` | 否 | 维护兼容性的 GitHub 用户名；内置 MOD 尤其重要 |
-| `description` | 否 | 选择界面的说明，可翻译 |
-| `category` | 否 | MOD 选择界面分类 |
-| `version` | 否 | 信息展示；加载器不替你比较版本 |
-| `dependencies` | 否 | 必须先加载的 MOD ID，自动建立加载顺序 |
-| `conflicts` | 否 | 不能同时启用的 MOD ID |
-| `path` | 否 | 相对 `modinfo.json` 的实际内容子目录 |
-| `loading_images` | 否 | Tiles 版本可用的 PNG 加载图文件名 |
-| `disable_other_loading_screens` | 否 | 为 `true` 时只使用当前 MOD 的加载图 |
-| `obsolete` | 否 | 旧存档仍可识别，但新世界不能选择 |
-| `core` | 否 | 核心模组标记；第三方 MOD 不应使用 |
+需要显式声明展示名称、作者、版本号或依赖顺序时，在根目录新增 `mods/survivor_toolkit/mod.lua`：
 
-`name` 和 `description` 在代码中是翻译对象，因此既可写字符串，也可按对应 JSON 翻译格式提供上下文。字段行为有疑问时，查看 [`src/mod_manager.cpp`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/src/mod_manager.cpp) 与 [`src/mod_manager.h`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/src/mod_manager.h)。
+```lua
+local ccb = require("ccb")
 
-## 4. 选择合法分类
-
-当前加载器只识别下列 `category`；未知值会回到“无分类”：
-
-| ID | 适用内容 |
-|---|---|
-| `total_conversion` | 全面改变游戏体验的总转换 |
-| `content` | 大型核心内容包 |
-| `items` | 物品与配方 |
-| `creatures` | 生物与 NPC |
-| `misc_additions` | 其他内容扩展 |
-| `buildings` | 建筑、地点与地图内容 |
-| `vehicles` | 载具与载具部件 |
-| `rebalance` | 重新平衡或修改其他 MOD 的 modmod |
-| `magical` | 魔法相关内容 |
-| `item_exclude` | 阻止物品生成 |
-| `monster_exclude` | 阻止怪物生成 |
-| `graphical` | 图形显示调整 |
-| `accessibility` | 无障碍功能 |
-
-分类只影响选择界面的分组，不代替依赖或冲突声明。
-
-## 5. 使用 path 拆分元数据和内容
-
-大型 MOD 可以把内容放进子目录：
-
-```json
-{
-  "type": "MOD_INFO",
-  "id": "survivor_toolkit",
-  "name": "幸存者工具箱",
-  "category": "items",
-  "dependencies": [ "dda" ],
-  "path": "data/"
+return ccb.ModDefinition {
+    id = "survivor_toolkit",
+    name = ccb.content.text("幸存者工具箱"),
+    description = ccb.content.text("用于学习《净化协议》Lua Platform v1 的小型 MOD。"),
+    category = "items",
+    version = "0.1.0",
+    authors = { "你的名字" },
+    maintainers = { "你的 GitHub 用户名" },
+    dependencies = { "dda" },
 }
 ```
 
-```text
-survivor_toolkit/
-├── modinfo.json
-└── data/
-    ├── items.json
-    └── recipes.json
+### `ModDefinition` 常用字段说明
+
+| 字段 | 类型 | 作用 |
+|---|---|---|
+| `id` | `string` | 稳定 MOD 唯一 ID（1–256 字节，不能包含 `#`）；省略时默认取目录名 |
+| `name` | `string \| LocalizedText` | MOD 列表显示名；推荐用 `ccb.content.text(...)` 支持延迟翻译 |
+| `description` | `string \| LocalizedText` | 选择界面的说明文本 |
+| `category` | `string` | 列表分类（见下表） |
+| `version` | `string` | 作者维护的版本号字符串（1–128 字节） |
+| `authors` / `maintainers` | `string[]` | 各自去重的作者与维护者数组 |
+| `dependencies` | `string[]` | 必须先加载的 MOD ID 列表；核心内容可使用 `"dda"`（由引擎自动映射至核心包 `"ccb"`） |
+| `conflicts` | `string[]` | 不能同时启用的 MOD ID 列表 |
+| `entry` | `string` | 自定义入口文件相对路径（默认 `"main.lua"`） |
+| `data_path` / `ordered_data_files` | `string` / `boolean` | 配合 `*.data.lua` 有序静态数据目录使用 |
+| `obsolete` | `boolean` | 仅对旧存档可见，新世界禁止选中 |
+
+当前加载器支持的合法 `category` 包括：`total_conversion`、`content`、`items`、`creatures`、`misc_additions`、`buildings`、`vehicles`、`rebalance`、`magical`、`item_exclude`、`monster_exclude`、`graphical`、`accessibility`。
+
+## 4. 配置 VS Code / LuaLS 智能补全
+
+《净化协议》主仓库提供 [`data/lua/types/ccb_platform_v1.d.lua`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/data/lua/types/ccb_platform_v1.d.lua) 完整 LuaLS 类型声明，配合官方工具可一键获得补全与参数诊断：
+
+```bash
+# 方式一：直接从完整模板创建新 MOD（自动生成 .luarc.json 与 .ccb-sdk/）
+python3 tools/create_lua_mod.py /tmp/ccb-mod-test/mods/survivor_toolkit --template complete
+
+# 方式二：为已有 MOD 目录初始化 LuaLS 声明快照并运行静态类型检查
+python3 tools/lua_api/mod_sdk.py init /tmp/ccb-mod-test/mods/survivor_toolkit \
+  --declarations /path/to/Cataclysm-Cleanwater-Bomb/data/lua/types/ccb_platform_v1.d.lua
+python3 tools/lua_api/mod_sdk.py check /tmp/ccb-mod-test/mods/survivor_toolkit
 ```
 
-设置 `path` 后，加载器把该相对目录视为 MOD 内容根；放在外面的其他 JSON 不会作为内容加载。小型 MOD 不需要 `path`。
+`.luarc.json` 和 `.ccb-sdk/` 仅用于编辑器与 `lua-language-server` 检查，游戏运行时不会读取它们。
 
-## 6. 第一次发现检查
+## 5. 命令行加载验证
 
-1. 完全退出并重新启动游戏，让 MOD 列表重新扫描。
-2. 新建世界，找到“幸存者工具箱”。
-3. 启用它，确认核心 `dda` 依赖自动加入。
-4. 完成世界创建，查看是否出现加载错误。
+先检查 Lua 语法，再用隔离用户目录让《净化协议》实际校验该 MOD：
 
-如果没有出现：
+```bash
+# 1. 本地 Lua 语法检查
+/usr/bin/luac -p - < mods/survivor_toolkit/mod.lua
+/usr/bin/luac -p - < mods/survivor_toolkit/main.lua
 
-- 文件必须确实叫 `modinfo.json`，不是 `modinfo.json.txt`；
-- JSON 最外层是数组，逗号、引号和括号配对；
-- `type` 大小写为 `MOD_INFO`；
-- `id` 不包含 `#`，且没有与其他 MOD 重复；
-- 当前游戏实际使用的安装目录或 `USER_DIR` 与你放置的位置一致；
-- 查看 `debug.log` 中的搜索路径和第一条相关错误。
+# 2. 使用隔离用户目录运行 --check-mods
+mkdir -p /tmp/ccb-mod-test/config /tmp/ccb-mod-test/mods
+cp -r mods/survivor_toolkit /tmp/ccb-mod-test/mods/
+./cataclysm-tiles --userdir /tmp/ccb-mod-test --check-mods survivor_toolkit
+```
 
-下一课：[添加物品与配方](./content)
+命令以退出码 `0` 结束，代表 MOD 已被发现、元数据有效且 `main.lua` 事务注册无误。接着再启动游戏新建测试世界，确认屏幕消息提示“幸存者工具箱已通过 Lua Platform v1 加载。”。
+
+:::tip[常见排查]
+- 若提示找不到 MOD，检查目录是否位于当前 `--userdir` 下的 `mods/survivor_toolkit/`；
+- 若出现 `mod.lua` 解析错误，优先检查 `return ccb.ModDefinition { ... }` 是否有拼写错误、非法 `category` 或多余的 `modinfo.json`；
+- 更多无界面仿真命令见 [Lua Platform v1：从零到运行 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/overview/)。
+:::
+
+下一课：[使用 ccb.content 定义内容](./content)

@@ -1,65 +1,81 @@
 ---
 sidebar_position: 3
 title: 编译游戏
-description: 按平台选择 CCB 当前支持的构建入口并验证产物。
+description: 使用《大灾变：净化协议》唯一权威构建系统 CMake + Ninja + CMakePresets.json 构建图形版、无头仿真与独立测试。
 ---
 
 # 编译游戏
 
 :::info[本课目标]
-**完成标志**：成功启动自己构建的 CCB 图形版，并能进入主菜单
+**完成标志**：使用 `CMakePresets.json` 成功编译 `cataclysm-tiles`、`ccb_headless`、`ccb_sim` 或 `tests/standalone`
 :::
 
-CCB 同时包含 Make、CMake、Visual Studio/vcpkg 和 Android Gradle/NDK 等入口。平台依赖变化较快，本页给出主路径；具体包名和选项始终以仓库 `doc/c++/COMPILING*.md` 与 CI 工作流为准。
+**`CMake + Ninja + CMakePresets.json` 是《净化协议》唯一的权威构建系统。** 传统 `Makefile`、旧 `.vcxproj` 以及 `CURSES` / `ImTui` 终端前端已处于冻结或退役状态；所有桌面图形版本均统一基于 **SDL3 >= 3.4.0** 构建。
 
-## 先选择路径
+完整构建说明见：[构建《大灾变：净化协议》（CMake + Ninja + CMakePresets） ↗](https://crimsoncrossbunker.github.io/CCB-Docs/build/overview/) 与 [平台矩阵 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/platforms/matrix/)。
 
-| 环境 | 推荐入口 | 权威文档 |
+## 1. 核心构建目标
+
+| CMake 目标 | 架构层级 | 用途 |
 |---|---|---|
-| Linux / 常规本地开发 | GNU Make | `doc/c++/COMPILING.md` |
-| Windows + Visual Studio | CMake + vcpkg | `doc/c++/COMPILING-VS-VCPKG.md` |
-| Windows + MSYS2 | Make | `doc/c++/COMPILING-MSYS.md` |
-| CMake 开发环境 | CMake | `doc/c++/COMPILING-CMAKE.md` |
-| Android | Gradle + NDK | `android/`、根目录 Gradle 配置与 Android CI |
+| `cataclysm-tiles` | L0–L3 | SDL3 + ImGui 桌面图形主程序（包含 `compile_shaders` 编译 `.spv`/`.dxil`/`.msl`） |
+| `ccb_headless` | L0 + L1 + L2 | 无 UI 纯净仿真与 Lua 验证可执行程序（支持 `--seed` / `--turns` / `--verify-only`） |
+| `ccb_sim` | L0 + L1 | 纯模拟静态库（零 SDL3 / ImGui / curses 链接依赖） |
+| `tests/standalone` | Tier 1 | 纯 L0/L1 独立 CTest 测试集（配置加运行 `< 3s`） |
+| `cata_test-tiles` | Tier 3 | Catch2 核心集成测试（支持 `CATA_TEST_SUITE=lua\|focused\|all`） |
 
-## Linux 图形版
+## 2. 常用 `CMakePresets.json` 预设
 
-按 `doc/c++/COMPILING.md` 安装当前发行版所需的编译器、gettext、SDL、字体与图片依赖。然后从仓库根目录构建：
-
-```bash
-make -j4 TILES=1 SOUND=1 RELEASE=1
-```
-
-日常开发通常不要使用 `RELEASE=1`，这样能保留更适合调试的构建：
+先从仓库列出当前可用预设：
 
 ```bash
-make -j4 TILES=1 CCACHE=1
+cmake --list-presets
 ```
 
-机器内存不足时降低 `-j` 后的并行数。启用 `CCACHE=1` 前先安装 ccache。
+| 平台与场景 | Preset 名称 | 说明 |
+|---|---|---|
+| Linux（SDL3 + 音频 + 测试） | `linux-tiles-sounds-x64` | `Ninja Multi-Config`，`TILES=True SOUND=True CURSES=False TESTS=True` |
+| Linux + vcpkg | `linux-tiles-sounds-x64-vcpkg` | 自动接入 `$VCPKG_ROOT` 与 `msvc-full-features/` 清单 |
+| Windows MSYS2（SDL3 + 音频） | `windows-tiles-sounds-x64` | `Ninja Multi-Config`，静态链接 MinGW64 |
+| Windows MSVC / ClangCL | `windows-tiles-sounds-x64-msvc` / `windows-tiles-sounds-x64-clang-cl` | Visual Studio 2022 / ClangCL + `vcpkg` |
 
-## Windows
+## 3. Linux 与独立模拟构建示例
 
-Visual Studio 用户应完整执行 `doc/c++/COMPILING-VS-VCPKG.md`，包括 vcpkg、CMake preset/配置、运行目录与测试说明。MSYS2 用户必须在文档指定的 shell 中安装对应工具链，不要混用 MSVC、MINGW64 和 UCRT64 依赖。
+```bash
+# 1. 配置预设（固定 Out-of-Tree 输出至 out/build/<preset>）
+cmake --preset linux-tiles-sounds-x64
 
-## macOS 与 Android
+# 2. 构建 SDL3 图形版与无头仿真可执行程序
+cmake --build --preset linux-tiles-sounds-x64 --target cataclysm-tiles ccb_headless --parallel
 
-macOS 的 Homebrew、SDL 与应用包步骤位于 `doc/c++/COMPILING.md`。Apple Silicon 用户还可以参考社区实测的 [macOS ARM64 SDL2 图形版构建指南](./macos-sdl2)。Android 构建由 Gradle 调用 NDK；先确认仓库要求的 JDK、SDK、NDK 版本，再使用仓库提供的 Gradle wrapper，避免用系统全局 Gradle 替代。
+# 3. 单独构建 Tier 1 独立测试（无需 SDL3 或 Lua）
+cmake -S tests/standalone -B out/standalone -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build out/standalone --parallel 2
+ctest --test-dir out/standalone --output-on-failure
+```
 
-## 验证构建
+若仅需纯无头模拟二进制定点验证，可关闭图形前端单独配置：
 
-1. 确认运行的是刚生成的程序，而不是已下载版本。
-2. 从仓库预期的工作目录启动，使程序能找到 `data/`、`gfx/` 和字体。
-3. 进入主菜单并创建最小测试世界。
-4. 保存完整构建命令，后续在 PR 中记录。
+```bash
+cmake -B out/build/pure-sim -G Ninja -DTILES=OFF -DCURSES=OFF -DHEADLESS=OFF -DTESTS=OFF
+cmake --build out/build/pure-sim --target ccb_sim ccb_headless --parallel
+```
 
-## 常见失败
+## 4. macOS 与 Android
 
-| 失败 | 优先检查 |
-|---|---|
-| 找不到 SDL 或 gettext | 是否安装了当前构建路径要求的开发包，pkg-config 是否来自同一工具链 |
-| 编译进程被系统终止 | 降低并行数，检查内存和临时目录空间 |
-| 链接成功但运行缺数据 | 启动目录错误，或只复制了可执行文件 |
-| 切换选项后出现奇怪错误 | 清理对应构建产物后重新配置，不混用两个构建目录 |
+- **macOS**：请参阅 [macOS 构建说明（SDL3 + CMake）](./macos-sdl2)，基于 SDL3 依赖栈与 CMake + Ninja 构建；
+- **Android**：进入 `android/` 目录运行仓库自带的 Gradle wrapper（不使用系统全局 Gradle）：
+
+```bash
+cd android
+./gradlew test
+./gradlew assembleDebug
+```
+
+## 5. 构建约束提醒
+
+- **`CATA_ENABLE_LUA_PLATFORM=ON` 为强制契约**：`src/lua/*.c` 以 C 编译，C++ 侧通过 `src/sol/config.hpp` 衔接，禁止启用 `SOL_USE_CXX_LUA`；
+- **严禁 In-Tree 构建**：始终输出到 `out/` 目录，不污染源码树；
+- **记录真实命令**：在 PR 中记录实际执行的 preset、配置与目标，不拿 Linux 构建结果代替 Windows/macOS/Android 结论。
 
 下一课：[测试与调试](./testing)

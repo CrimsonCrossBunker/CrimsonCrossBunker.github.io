@@ -1,11 +1,15 @@
 {
   "title": {
-    "message": "CCB",
+    "message": "Cataclysm: Cleanwater Bomb",
     "description": "The title in the navbar"
   },
   "logo.alt": {
-    "message": "CCB Logo",
+    "message": "Cataclysm: Cleanwater Bomb Logo",
     "description": "The alt text of navbar logo"
+  },
+  "item.label.游戏特色": {
+    "message": "Features",
+    "description": "Navbar item with label 游戏特色"
   },
   "item.label.开始游玩": {
     "message": "Play",

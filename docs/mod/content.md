@@ -1,172 +1,122 @@
 ---
 sidebar_position: 3
-title: 添加物品与配方
-description: 用当前 CCB 数据中的真实字段建立物品、配方、ID 引用和可维护目录。
+title: 使用 ccb.content 定义内容
+description: 使用 Lua Platform v1（ccb.content）定义物品、配方、怪物、对话与钩子，并快速直达 6 篇实战 Cookbook。
 ---
 
-# 添加物品与配方
+# 使用 ccb.content 定义内容
 
 :::info[本课目标]
-**完成标志**：MOD 通过加载检查，调试菜单能生成“练习信标”，制作菜单能找到并完成对应配方
+**完成标志**：理解《大灾变：净化协议》两阶段内容定义模型，用纯 Lua 写出一个物品与一条配方，并通过 `--check-mods` 与游戏内制作验证
 :::
 
-本课只建立一个小而完整的垂直切片：一个物品、一条配方和一次游戏内验证。掌握 ID 与引用后，怪物、职业、地图、对话和 EOC 也遵循相同的“查当前例子—少量修改—立即加载”循环。
+在《净化协议》中，**Lua Platform v1（`ccb.content`）** 是定义游戏内容的原生入口，不再使用 `effect_on_condition`（EOC）或 `doc/JSON/` 旧式手动字段拼装。
 
-## 1. 先研究当前数据
+## 1. 两阶段内容模型（`*.data.lua` 与 `main.lua`）
 
-不要从记忆猜字段。进入与目标版本一致的 CCB 源码目录，先搜索：
+| 阶段 / 文件 | 主要接口 | 适用场景 |
+|---|---|---|
+| **Stage 1：有序静态数据**（`*.data.lua`，需在 `mod.lua` 启用 `ordered_data_files = true`） | `ccb.content.define_item`、`define_construction`、`define_monster`、`define_mapgen` 等 | 纯静态声明数据，支持引擎 FlatBuffer 缓存加速冷启动 |
+| **Stage 2：事务化构造器**（`main.lua` 及其 `require` 的子模块） | `ccb.content.Item`、`Recipe`、`Requirement`、`Monster` + `ccb.content.add(...)` | 链式构造对象并绑定 `on_use` / `on_complete` 运行时回调；校验失败自动逆序回滚 |
+
+详细机制见 [两阶段生命周期与运行时架构 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/lifecycle-and-architecture/)。
+
+## 2. 从真实契约查起
+
+不要凭记忆猜测字段或沿用旧版 CDDA JSON 写法。在《净化协议》源码仓库中按需查询权威接口与内置示例：
 
 ```bash
-rg -n '"type": "GENERIC"' data/json data/mods
-rg -n '"id": "plastic_chunk"|"id": "scrap"' data/json
-rg -n '"subcategory": "CSC_OTHER_OTHER"' data/json/recipes data/mods
+rg -n "class ItemDefinitionOptions|class RecipeDefinitionOptions" data/lua/types/ccb_platform_v1.d.lua
+ls data/mods/Lua_First_Example/content/
 ```
 
-这三个搜索分别确认：
-
-- 当前 `GENERIC` 物品的写法；
-- 配方组件 `plastic_chunk` 和 `scrap` 仍存在；
-- 配方分类 `CSC_OTHER_OTHER` 仍被当前数据使用。
-
-再阅读：
-
-- [`doc/JSON/ITEM.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/doc/JSON/ITEM.md)
-- [`doc/JSON/ITEM_CRAFT_AND_DISASSEMBLY.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/doc/JSON/ITEM_CRAFT_AND_DISASSEMBLY.md)
-- 同目录中一个最接近目标行为、仍由当前游戏加载的对象。
-
-## 2. 拆分文件
+推荐拆分组织（目录结构由作者自定，通过普通 Lua `require(...)` 加载）：
 
 ```text
 survivor_toolkit/
-├── modinfo.json
-├── items.json
-└── recipes.json
+├── mod.lua
+├── main.lua
+└── content/
+    └── beacon.lua
 ```
 
-加载器会递归读取 MOD 内容目录中的 JSON，文件名不决定对象类型。按功能拆分只是为了让搜索、审查和排错更容易；不要把数千行互不相关的对象全部放进 `modinfo.json`。
+## 3. 定义物品与配方（纯 Lua 垂直切片）
 
-## 3. 添加物品
+新建 `mods/survivor_toolkit/content/beacon.lua`：
 
-在 `items.json` 写入：
+```lua
+local M = {}
 
-```json
-[
-  {
-    "type": "GENERIC",
-    "id": "st_practice_beacon",
-    "name": { "str": "练习信标" },
-    "description": "一个用于验证 MOD 是否正确加载的简单信标。",
-    "weight": "250 g",
-    "volume": "250 ml",
-    "material": [ "plastic" ],
-    "symbol": "!",
-    "color": "light_cyan"
-  }
-]
+function M.register(ccb)
+    local content = ccb.content
+
+    local beacon = content.Item {
+        id = "st_practice_beacon",
+        name = content.plural_text("练习信标", "练习信标"),
+        description = content.text("一个用于验证 Lua Platform v1 加载与配方的简易信标。"),
+        symbol = "!",
+        color = "light_cyan",
+        category = "tools",
+    }
+    beacon:mass_grams(250)
+    beacon:volume_ml(250)
+    beacon:price_cents(400)
+    beacon:material("plastic", 1)
+    content.add(beacon)
+
+    local recipe = content.Recipe {
+        id = "st_practice_beacon",
+        result = "st_practice_beacon",
+        category = "CC_OTHER",
+        subcategory = "CSC_OTHER_OTHER",
+        skill = "fabrication",
+        difficulty = 0,
+        duration_moves = 300,
+        autolearn = true,
+    }
+    recipe:component_any {
+        { id = "plastic_chunk", count = 1 },
+        { id = "plastic_sheet", count = 1 },
+    }
+    recipe:component("scrap", 1)
+    content.add(recipe)
+end
+
+return M
 ```
 
-### 字段为什么这样写
+然后在 `mods/survivor_toolkit/main.lua` 中加载注册：
 
-| 字段 | 说明 |
-|---|---|
-| `type` | 决定使用哪个加载器；`GENERIC` 是没有工具、食物或护甲专用行为的普通物品 |
-| `id` | 其他对象引用的稳定标识；`st_` 是本 MOD 前缀 |
-| `name` | 可翻译名称对象；不要把内部 ID 当作显示名 |
-| `description` | 玩家检查物品时看到的说明 |
-| `weight`、`volume` | 使用当前代码支持的带单位字符串 |
-| `material` | 引用当前材料 ID；它会影响燃烧、耐久等行为 |
-| `symbol`、`color` | Terminal 显示与无贴图回退 |
+```lua
+local ccb = require("ccb")
+assert(ccb.platform_version == 1)
 
-### ID 规则
-
-- 给全部自有 ID 使用一致短前缀，例如 `st_`；
-- 只使用 ASCII 字母、数字和下划线最稳妥；
-- 发布后不要仅为“更好看”修改 ID，存档和其他 MOD 可能已经引用；
-- 显示名可以翻译或调整，ID 不应该跟着翻译；
-- 引用不存在或重复定义时，优先修复第一条加载错误。
-
-## 4. 添加配方
-
-在 `recipes.json` 写入：
-
-```json
-[
-  {
-    "type": "recipe",
-    "result": "st_practice_beacon",
-    "category": "CC_OTHER",
-    "subcategory": "CSC_OTHER_OTHER",
-    "skill_used": "fabrication",
-    "difficulty": 0,
-    "time": "5 m",
-    "autolearn": true,
-    "components": [
-      [ [ "plastic_chunk", 1 ] ],
-      [ [ "scrap", 1 ] ]
-    ]
-  }
-]
+local beacon_content = require("content.beacon")
+beacon_content.register(ccb)
 ```
 
-### 读懂 components 的嵌套
+### 关键设计说明
 
-`components` 最外层的每一项都必须满足；同一项内是可以替代的方案。
+- **统一 ID 前缀**：全部自有定义（如 `st_practice_beacon`）保持一致的短前缀 `st_`，避免与本体或其他 MOD 冲突；
+- **组件语义**：`recipe:component("scrap", 1)` 表示必需组件（“且”），`recipe:component_any { ... }` 表示多选一替代组件（“或”）；
+- **原生本地化**：静态文本使用 `ccb.content.text(...)` 与 `ccb.content.plural_text(...)` 延迟翻译，无需手写 JSON 翻译标记；
+- **继承修改**：如需基于现有物品增量修补而非整份复制，在构造选项中使用 `copy_from = "<目标 id>"`（完整参数见 [ccb.content API 参考 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/reference/content/)）。
 
-```json
-{
-  "components": [
-    [ [ "plastic_chunk", 1 ], [ "plastic_sheet", 1 ] ],
-    [ [ "scrap", 1 ] ]
-  ]
-}
-```
+## 4. 6 篇实战 Cookbook 直达路由
 
-上例表示“一个塑料块**或**一张塑料片”再加“一块废金属”。不要随意删掉括号层级，否则语义会从“且”变成“或”，或直接无法解析。
+不同玩法领域在 `CCB-Docs` 都有可直接对照改写的完整 Lua 示例：
 
-### 配方字段检查
-
-- `result` 必须引用已加载物品；
-- `category` 和 `subcategory` 必须是当前制作菜单中的有效 ID；
-- `skill_used` 引用技能 ID；
-- `time` 使用时间单位；
-- `autolearn: true` 适合教学；正式内容应评估解锁条件和技能等级；
-- 组件 ID 与数量必须真实存在且符合预期单位。
-
-## 5. 加载后实际验证
-
-1. 运行[命令行 MOD 检查](./debugging)。
-2. 新建只启用 `dda` 与 `survivor_toolkit` 的世界。
-3. 使用调试菜单的“生成物品”搜索 `st_practice_beacon`。
-4. 检查名称、说明、重量、体积、材质、符号和颜色。
-5. 给角色塑料块和废金属，打开制作菜单搜索“练习信标”。
-6. 完成制作，确认耗时与材料消耗符合定义。
-7. 保存、退出、重新加载，确认物品仍可读取。
-
-“能在调试菜单生成”只证明物品加载；“配方能显示并完成”才覆盖了配方分类、解锁、组件与结果引用。
-
-## 6. 从一个对象扩展到完整 MOD
-
-| 想添加 | 当前文档入口 | 建议先搜索 |
+| 你想实现的内容 | 直达 Cookbook | 核心接口 |
 |---|---|---|
-| 食物、工具、枪械、护甲 | `doc/JSON/ITEM.md` 及物品专题 | 同 `type`、相似现有物品 ID |
-| 怪物与怪物组 | `doc/JSON/MONSTERS.md` | `data/json/monsters/` |
-| 地图与建筑 | `doc/JSON/MAPGEN.md` | `mapgen`、`overmap_special` |
-| 职业与场景 | `doc/JSON/JSON_INFO.md` 对应章节 | 当前 `profession`、`scenario` |
-| 对话、任务、EOC | NPC、Mission、EOC 专题 | 当前 talk topic、mission、EOC ID |
-| 修改现有对象 | `doc/JSON/JSON_INHERITANCE.md` | `copy-from`、`relative`、`extend` |
+| 武器、护甲、多 Pocket 容器、合成/拆解配方与建造 | [物品、护甲、多口袋与配方/建造 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/items-and-recipes/) | `Item`、`armor_portion`、`container_pocket`、`Recipe`、`Construction` |
+| 主动物品、增益效果、突变、CBM、法术与定时任务 | [主动道具、增益效果、突变、CBM、法术与定时任务 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/active-items-buffs-and-tasks/) | `on_use`、`EffectType`、`Mutation`、`Bionic`、`Spell`、`ccb.tasks` |
+| 怪物、特殊攻击、物品掉落组与程序化地图生成 | [怪物、特殊攻击、掉落组与地图生成 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/monsters-and-mapgen/) | `Monster`、`MonsterAttack`、`extend_item_group`、`define_mapgen` |
+| 类型化 NPC 对话树、派系、营地与任务 | [NPC 对话树、阵营、营地与任务 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/dialogue-and-missions/) | `ccb.dialogue`、`Faction`、`Mission`、`ccb.services.camps` |
+| 事件订阅、行为拦截、持久状态与多人协同规范 | [事件钩子、交互拦截、持久状态与多人协同 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/hooks-state-and-coop/) | `ccb.runtime.on` / `hook`、`ccb.state`、Co-op 所有权规则 |
+| 将上游 CDDA JSON 与 EOC 改写迁入《净化协议》 | [CDDA JSON + EOC 迁入《净化协议》Lua 速查表 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/cdda-eoc-migration/) | CDDA JSON / EOC 到 Lua Platform v1 逐项对照表 |
 
-:::warning[不要整份复制核心对象]
-为了改一个字段而复制完整核心对象，会冻结旧值并制造兼容负担。当前类型支持继承或增量修改时，优先只表达差异；如果加载器不支持，再依据当前代码选择方案。
+:::note[静态 JSON 的定位]
+JSON 在《净化协议》中仅保留用于引擎底层配置（UI、按键、配色、字体等）及遗留静态内容兼容（如部分尚未迁完的 `mapgen` / `vehicles` 静态定义），**EOC 已完全移除**。详情参阅 [JSON 契约总览 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/json/overview/)。
 :::
-
-## 7. 翻译与文本
-
-内置 CCB 内容以项目当前翻译规则为准。第三方 MOD 若需要多语言：
-
-- 为可翻译字段使用对应类型支持的翻译对象；
-- 为歧义文本添加 `//~` 上下文；
-- 保留占位符、颜色标签和变量；
-- 按 `doc/TRANSLATING_MOD.md` 提取 `.pot`、维护 `.po` 并编译 `.mo`；
-- 不把普通 MOD 翻译混入 CCB 主项目的 Transifex 资源。
 
 下一课：[调试与验证](./debugging)

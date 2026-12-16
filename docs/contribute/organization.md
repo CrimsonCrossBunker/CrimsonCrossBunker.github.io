@@ -1,13 +1,13 @@
 ---
 sidebar_position: 8
 title: 组织协作与建议
-description: CCB 组织的仓库分工、协作角色、公开决策流程，以及建议应该提交到哪里。
+description: 《大灾变：净化协议》组织的仓库分工、协作角色、公开决策流程，以及建议应该提交到哪里。
 ---
 
 # 组织协作与建议
 
 :::info[开放协作]
-CCB 欢迎玩家、译者、美术作者、MOD 作者和开发者参与。是否拥有组织成员身份，不影响你提交 Issue、参与讨论、翻译或通过 Fork 发起 PR。
+《大灾变：净化协议》欢迎玩家、译者、美术作者、MOD 作者和开发者参与。是否拥有组织成员身份，不影响你提交 Issue、参与讨论、翻译或通过 Fork 发起 PR。
 :::
 
 本页描述的是**职责和决策流程**，不是固定头衔名单。人员会变化，仓库权限与自动审查配置才是当前执行依据。
@@ -16,13 +16,15 @@ CCB 欢迎玩家、译者、美术作者、MOD 作者和开发者参与。是否
 
 | 仓库 | 负责内容 | 主要贡献方式 |
 |---|---|---|
-| [Cataclysm-Cleanwater-Bomb](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb) | 游戏源码、JSON、内置 MOD、构建、发布、Issue 与 PR | Issue、Fork、PR、代码审查 |
+| [Cataclysm-Cleanwater-Bomb](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb) | 游戏源码、Lua Platform v1、底层配置与静态数据、内置 MOD、CMake 构建、发布、Issue 与 PR | Issue、Fork、PR、代码审查 |
+| [CCB-Docs](https://github.com/CrimsonCrossBunker/CCB-Docs) | 双语开发文档、四层架构说明、Lua Platform v1 手册与 AI 索引 | 文档同步、目录维护、构建与链接检查 |
+| [CCB-MOD](https://github.com/CrimsonCrossBunker/CCB-MOD) | 《净化协议》MOD 注册目录与民间 MOD 提交登记页 | MOD 登记申请、元数据校验与维护 |
 | [CrimsonCrossBunker.github.io](https://github.com/CrimsonCrossBunker/CrimsonCrossBunker.github.io) | 官方网站、教程、路线说明和项目动态 | 文档 Issue、PR、链接与构建检查 |
 | [CCB-GUIDE](https://github.com/CrimsonCrossBunker/CCB-GUIDE) | 面向玩家的可搜索游戏资料指南与 GitHub Pages 前端 | 界面、检索、数据展示、无障碍与部署 PR |
-| [CCB-GUIDE-DATA](https://github.com/CrimsonCrossBunker/CCB-GUIDE-DATA) | 从 CCB Release 生成指南使用的 JSON、翻译与拼音索引 | 数据生成器、更新工作流与格式兼容性 PR |
-| [CCB_UNDEAD_PEOPLE](https://github.com/CrimsonCrossBunker/CCB_UNDEAD_PEOPLE) | CCB 使用的 UNDEAD_PEOPLE 贴图源、compose 工具和发布包 | 素材认领、工作表、贴图 PR |
+| [CCB-GUIDE-DATA](https://github.com/CrimsonCrossBunker/CCB-GUIDE-DATA) | 从《净化协议》Release 生成指南使用的 JSON、翻译与拼音索引 | 数据生成器、更新工作流与格式兼容性 PR |
+| [CCB_UNDEAD_PEOPLE](https://github.com/CrimsonCrossBunker/CCB_UNDEAD_PEOPLE) | 《净化协议》使用的 UNDEAD_PEOPLE 贴图源、compose 工具和发布包 | 素材认领、工作表、贴图 PR |
 | [Catapult](https://github.com/CrimsonCrossBunker/Catapult) | 跨平台启动器与内容管理器 | 按该仓库自己的贡献规范提交 |
-| [CCB Transifex](https://app.transifex.com/Cataclysm-Cleanwater-Bomb/cataclysm-cleanwater-bomb/dashboard/) | 游戏在线翻译与语言团队协作 | 翻译、校对、术语讨论 |
+| [《净化协议》Transifex](https://app.transifex.com/Cataclysm-Cleanwater-Bomb/cataclysm-cleanwater-bomb/dashboard/) | 游戏在线翻译与语言团队协作 | 翻译、校对、术语讨论 |
 
 不要把游戏 Bug 提到网站仓库，也不要通过游戏 PR 直接提交普通在线译文。跨仓库改动应拆成可独立审查的提交，并互相链接。
 
@@ -91,7 +93,7 @@ flowchart LR
 5. **定义验收**：用可观察行为判断是否完成。
 6. **愿意跟进**：回答问题、测试候选版本或协助实现。
 
-“我喜欢/不喜欢”可以作为讨论起点，但不能单独决定机制。CCB 欢迎不同意见；讨论应针对行为、数据和维护成本，不针对个人。
+“我喜欢/不喜欢”可以作为讨论起点，但不能单独决定机制。《净化协议》欢迎不同意见；讨论应针对行为、数据和维护成本，不针对个人。
 
 ## 透明度与维护原则
 

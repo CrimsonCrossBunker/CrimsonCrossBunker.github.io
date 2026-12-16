@@ -55,21 +55,29 @@
     "message": "Project updates",
     "description": "The label of footer link with label=项目动态 linking to /blog"
   },
+  "link.item.label.游戏特色与对比": {
+    "message": "Features & comparison",
+    "description": "The label of footer link with label=游戏特色与对比 linking to /features"
+  },
   "link.item.label.开发路线": {
     "message": "Roadmap",
     "description": "The label of footer link with label=开发路线 linking to /roadmap"
   },
-  "link.item.label.CCB 仓库": {
-    "message": "CCB repository",
-    "description": "The label of footer link with label=CCB 仓库 linking to https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb"
+  "link.item.label.《净化协议》仓库": {
+    "message": "Cataclysm: Cleanwater Bomb repository",
+    "description": "The label of footer link with label=《净化协议》仓库 linking to https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb"
   },
   "link.item.label.游戏资料指南": {
     "message": "Game data guide",
     "description": "The label of footer link with label=游戏资料指南 linking to https://crimsoncrossbunker.github.io/CCB-GUIDE/"
   },
-  "link.item.label.CCB MOD 目录": {
-    "message": "CCB MOD catalog",
-    "description": "The label of footer link with label=CCB MOD 目录 linking to https://crimsoncrossbunker.github.io/CCB-MOD/"
+  "link.item.label.《净化协议》开发文档": {
+    "message": "Cataclysm: Cleanwater Bomb developer docs",
+    "description": "The label of footer link with label=《净化协议》开发文档 linking to https://crimsoncrossbunker.github.io/CCB-Docs/"
+  },
+  "link.item.label.《净化协议》MOD 目录": {
+    "message": "Cataclysm: Cleanwater Bomb MOD catalog",
+    "description": "The label of footer link with label=《净化协议》MOD 目录 linking to https://crimsoncrossbunker.github.io/CCB-MOD/"
   },
   "link.item.label.指南源码": {
     "message": "Guide source",

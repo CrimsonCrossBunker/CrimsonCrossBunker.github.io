@@ -8,24 +8,24 @@ import styles from './index.module.css';
 
 const COPY = {
   'zh-Hans': {
-    eyebrow: '● CCB 生存网络 / 在线', title: <>大灾变：<br /><span>净化协议</span></>,
-    lead: '在一个残酷、复杂又充满可能性的末日世界里活下去。游玩 CCB，或加入社区亲手塑造它。',
-    play: '开始生存', download: '下载最新版 ↗', terminalLabel: 'CCB 项目状态', connected: '[正常] 净化协议已连接', waiting: '等待下一位幸存者',
-    status: [['持续同步', 'CDDA 上游内容'], ['全平台', '桌面与 Android'], ['社区驱动', '代码、翻译与 MOD']],
+    eyebrow: '● 净化协议生存网络 / 在线', title: <>大灾变：<br /><span>净化协议</span></>,
+    lead: '在一个残酷、复杂又充满可能性的末日世界里活下去。游玩《大灾变：净化协议》，或加入社区亲手塑造它。',
+    play: '开始生存', features: '游戏特色与对比', download: '下载最新版 ↗', terminalLabel: '《大灾变：净化协议》项目状态', connected: '[正常] 净化协议已连接', waiting: '等待下一位幸存者',
+    status: [['真实世界', '北美 GIS 与亚格载具'], ['现代底座', 'SDL3、联机与原生 Lua'], ['开放生态', '持续同步上游与社区共创']],
     scroll: '向下访问档案', field: '实地记录', gallery: '来自末日现场', galleryDesc: '复杂的生存系统、自由的世界与不断生长的社区内容。',
     open: '开放协作', unfinished: '这个世界还没有写完', join: '修复一个问题、翻译一个词条、画一张贴图，或者制作属于你的 MOD。',
     contribute: '选择贡献路线', community: '先去社区看看 →', layoutTitle: '末日生存与社区开发',
-    description: 'Cataclysm: Cleanwater Bomb 官方站：游戏下载、MOD、开发文档与社区入口。',
+    description: '《大灾变：净化协议》（Cataclysm: Cleanwater Bomb）官方网站：游戏下载、特色对比、MOD、开发文档与社区入口。',
   },
   en: {
-    eyebrow: '● CCB SURVIVAL NETWORK / ONLINE', title: <>Cataclysm:<br /><span>Cleanwater Protocol</span></>,
-    lead: 'Survive a harsh, intricate apocalypse full of possibilities. Play CCB, or help the community shape it.',
-    play: 'Start surviving', download: 'Download latest ↗', terminalLabel: 'CCB project status', connected: '[OK] Cleanwater protocol connected', waiting: 'Waiting for the next survivor',
-    status: [['Continuous', 'CDDA upstream sync'], ['Cross-platform', 'Desktop and Android'], ['Community-led', 'Code, translation, and MODs']],
+    eyebrow: '● CLEANWATER SURVIVAL NETWORK / ONLINE', title: <>Cataclysm:<br /><span>Cleanwater Bomb</span></>,
+    lead: 'Survive a harsh, intricate apocalypse full of possibilities. Play Cataclysm: Cleanwater Bomb, or help the community shape it.',
+    play: 'Start surviving', features: 'Features & comparison', download: 'Download latest ↗', terminalLabel: 'Cataclysm: Cleanwater Bomb project status', connected: '[OK] Cataclysm: Cleanwater Bomb connected', waiting: 'Waiting for the next survivor',
+    status: [['Living world', 'North America GIS & sub-tile vehicles'], ['Modern core', 'SDL3, Co-op & native Lua'], ['Open ecosystem', 'Upstream sync & community mods']],
     scroll: 'Scroll to access archive', field: 'Field records', gallery: 'From the apocalypse', galleryDesc: 'Deep survival systems, an open world, and a growing body of community content.',
     open: 'Open collaboration', unfinished: 'This world is not finished', join: 'Fix an issue, translate a string, draw a tile, or create a MOD of your own.',
     contribute: 'Choose a contribution path', community: 'Visit the community →', layoutTitle: 'Apocalyptic survival and community development',
-    description: 'The official Cataclysm: Cleanwater Bomb site for downloads, MODs, developer docs, and community links.',
+    description: 'The official Cataclysm: Cleanwater Bomb website for downloads, features, MODs, developer docs, and community links.',
   },
 };
 
@@ -44,11 +44,12 @@ function HomepageHeader({copy}) {
           </p>
           <div className={styles.heroActions}>
             <Link className="button button--primary button--lg" to="/docs/newbie/intro">{copy.play}</Link>
+            <Link className="button button--outline button--lg" to="/features">{copy.features}</Link>
             <Link className="button button--outline button--lg" href="https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/releases">{copy.download}</Link>
           </div>
         </div>
         <aside className={styles.terminal} aria-label={copy.terminalLabel}>
-          <div className={styles.terminalBar}><span /><span /><span /><b>ccb://status</b></div>
+          <div className={styles.terminalBar}><span /><span /><span /><b>protocol://status</b></div>
           <div className={styles.terminalBody}>
             <p><i>$</i> protocol --inspect</p>
             <p className={styles.ok}>{copy.connected}</p>

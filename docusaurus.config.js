@@ -1,5 +1,5 @@
 // @ts-check
-// Docusaurus 配置 - Cataclysm: Cleanwater Bomb (CCB) 站点
+// Docusaurus 配置 - 《大灾变：净化协议》（Cataclysm: Cleanwater Bomb）官方网站
 // See: https://docusaurus.io/docs/api/docusaurus-config
 
 import {themes as prismThemes} from 'prism-react-renderer';
@@ -74,7 +74,7 @@ const config = {
         blog: {
           showReadingTime: true,
           blogTitle: '工作状态',
-          blogDescription: 'CCB 开发进展与上游同步日志',
+          blogDescription: '《大灾变：净化协议》开发进展与上游同步日志',
           postsPerPage: 10,
           blogSidebarTitle: '近期更新',
           blogSidebarCount: 'ALL',
@@ -104,12 +104,13 @@ const config = {
         respectPrefersColorScheme: false,
       },
       navbar: {
-        title: 'CCB',
+        title: '大灾变：净化协议',
         logo: {
-          alt: 'CCB Logo',
+          alt: '《大灾变：净化协议》Logo',
           src: 'img/logo.png',
         },
         items: [
+          {to: '/features', label: '游戏特色', position: 'left'},
           {type: 'docSidebar', sidebarId: 'newbieSidebar', position: 'left', label: '开始游玩'},
           {
             type: 'docSidebar',
@@ -210,9 +211,10 @@ const config = {
                 label: '项目动态',
                 to: '/blog',
               },
+              {label: '游戏特色与对比', to: '/features'},
               {label: '开发路线', to: '/roadmap'},
               {
-                label: 'CCB 仓库',
+                label: '《净化协议》仓库',
                 href: 'https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb',
               },
               {
@@ -220,7 +222,11 @@ const config = {
                 href: 'https://crimsoncrossbunker.github.io/CCB-GUIDE/',
               },
               {
-                label: 'CCB MOD 目录',
+                label: '《净化协议》开发文档',
+                href: 'https://crimsoncrossbunker.github.io/CCB-Docs/',
+              },
+              {
+                label: '《净化协议》MOD 目录',
                 href: 'https://crimsoncrossbunker.github.io/CCB-MOD/',
               },
               {
@@ -235,7 +241,7 @@ const config = {
       prism: {
         theme: prismThemes.github,
         darkTheme: prismThemes.dracula,
-        additionalLanguages: ['json', 'bash', 'cpp'],
+        additionalLanguages: ['json', 'bash', 'cpp', 'lua'],
       },
     }),
 };

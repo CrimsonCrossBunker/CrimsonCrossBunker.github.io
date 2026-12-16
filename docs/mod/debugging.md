@@ -1,140 +1,117 @@
 ---
 sidebar_position: 4
 title: 调试与验证
-description: 使用 CCB 当前命令行参数、隔离用户目录、日志和游戏内工具定位 MOD 问题。
+description: 使用 luac -p、mod_sdk.py、--check-mods、ccb_headless 与 debug.log 定位并验证 Lua Platform v1 MOD。
 ---
 
 # 调试与验证
 
 :::info[本课目标]
-**完成标志**：你能区分语法、引用、加载顺序和玩法错误，并把失败缩小到一份最小 MOD 与第一条有效日志
+**完成标志**：能逐层定位 Lua 语法、LuaLS 类型、事务注册、`ccb_headless` 重放与游戏内状态问题，并输出可复现验证记录
 :::
+
+对应引擎级参考见 [Lua Platform v1：从零到运行 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/overview/) 与 [调试与故障定位 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/validation/debugging/)。
 
 ## 验证分成四层
 
 | 层级 | 证明什么 | 工具 |
 |---|---|---|
-| JSON 语法 | 括号、逗号、引号能解析 | 编辑器、项目格式工具 |
-| 数据加载 | 类型、字段、ID 和引用有效 | `--check-mods`、`--jsonverify` |
-| 游戏行为 | 对象可生成、配方可做、机制按预期运行 | 测试世界、调试菜单 |
-| 兼容与存档 | 与依赖组合、保存重载和升级正常 | 最小组合、干净安装、旧存档副本 |
+| **1. Lua 语法与类型** | 无语法错误、API 调用签名符合 `ccb_platform_v1.d.lua` | `/usr/bin/luac -p`、`tools/lua_api/mod_sdk.py check` |
+| **2. 事务加载与结构** | `mod.lua` / `main.lua`、`ccb.content` 定义、ID 引用与依赖有效 | `--userdir ... --check-mods`、`./ccb_headless --verify-only` |
+| **3. 运行时与游戏行为** | 物品生成、配方制作、`on_use`/Hook/任务按预期工作，无运行时报错 | `ccb_headless --seed ... --turns ...`、`inspect_state.py`、调试菜单 |
+| **4. 兼容与存档往返** | 多 MOD 组合、保存重载、`ccb.state` / `ccb.tasks` 恢复正常 | 最小测试世界、旧存档副本升级测试 |
 
-只通过第一层不代表 MOD 可用；只“启动没报错”也不代表内容实际可达。
+## 1. 本地语法与 LuaLS 静态诊断（0 秒重编）
 
-## 1. 使用隔离用户目录
-
-不要让测试 MOD、设置和存档污染日常游戏。CCB 当前命令行支持 `--userdir`：
+修改 `.lua` 文件不需要重新编译 C++。先做静态检查：
 
 ```bash
-./cataclysm-tiles --userdir /tmp/ccb-mod-test
+# 检查语法错误
+/usr/bin/luac -p - < mods/survivor_toolkit/mod.lua
+/usr/bin/luac -p - < mods/survivor_toolkit/main.lua
+
+# 若环境已配置 lua-language-server，用 mod_sdk.py 检查类型与 API 签名
+python3 tools/lua_api/mod_sdk.py check mods/survivor_toolkit
 ```
 
-Windows 可把路径换成单独的测试文件夹。首次启动后，把 MOD 放入该用户目录的 `mods/`。这样可以明确游戏正在扫描哪份 MOD，并能随时删除整个测试环境重来。
+## 2. 使用隔离用户目录与 `--check-mods`
 
-## 2. 检查指定 MOD
-
-CCB 当前 `src/main.cpp` 提供：
+不要让测试 MOD 或测试存档污染日常目录。始终通过 `--userdir` 隔离：
 
 ```bash
-./cataclysm-tiles --check-mods survivor_toolkit
+mkdir -p /tmp/ccb-mod-test/config /tmp/ccb-mod-test/mods
+cp -r mods/survivor_toolkit /tmp/ccb-mod-test/mods/
+
+# 检查指定 MOD（参数为 mod.lua 中声明的 id；省略 mod.lua 时为目录名）
+./cataclysm-tiles --userdir /tmp/ccb-mod-test --check-mods survivor_toolkit
 ```
 
-有多个目标时在后面继续列出 MOD ID。若 MOD 位于独立用户目录：
+若手头有 `ccb_headless` 纯模拟可执行文件，还可不启动图形窗口直接跑全量校验与确定性多回合步进：
 
 ```bash
-./cataclysm-tiles \
-  --userdir /tmp/ccb-mod-test \
-  --check-mods survivor_toolkit
+./ccb_headless --verify-only --datadir data --user-dir /tmp/ccb-mod-test
+./ccb_headless --seed 424242 --turns 20 --datadir data --user-dir /tmp/ccb-mod-test
 ```
 
-`--check-mods` 的参数是 `MOD_INFO.id`，不是显示名或目录名。依赖 ID 必须可发现；成功退出后仍要进行游戏内测试。
+## 3. 从第一条有效错误开始定位
 
-检查整个 CCB 数据可使用：
+Lua Platform v1 在 `main.lua` 阶段采用事务化暂存与原子提交：任意定义校验失败都会按注册逆序回滚，并在 `debug.log` 打印首条根因错误。按顺序排查：
 
-```bash
-./cataclysm-tiles --jsonverify
-```
+1. 检查 `debug.log` 中最早提到目标 MOD ID、文件名与行号的日志；
+2. 确认是 `mod.lua` 元数据被拒、`main.lua` 脚本报错，还是 `finalize` 阶段的跨对象引用错误；
+3. 对 `ccb.services.*` 调用，务必检查返回的 `CcbResult`（`if res.ok then ... end`）及句柄 `handle:is_valid()`；
+4. 修复首条错误后立即重跑 `--check-mods`，不要一次盲改多处。
 
-全量验证更慢，适合准备内置 MOD PR 或修改会影响大量内容的 JSON API。命令含义以当前程序 `--help`、`src/main.cpp` 和 `doc/cataclysm-tiles.6` 为准。
+常见报错与原因：
 
-## 3. 从第一条有效错误开始
-
-加载器常在一个根错误后报告大量连锁错误。按顺序排查：
-
-1. 找最早提到当前 MOD 文件和行号的错误；
-2. 检查该对象前一行的逗号、引号与括号；
-3. 确认 `type` 和字段名在当前版本存在；
-4. 确认引用 ID 已由核心、依赖或当前 MOD 在正确阶段加载；
-5. 修复一处后重新运行，不要同时猜改十处。
-
-常见类别：
-
-| 错误表现 | 可能原因 |
+| 表现 | 常见原因 |
 |---|---|
-| 找不到 MOD | 路径错误、文件名错误、重复 ID、扫描了另一用户目录 |
-| unknown type / member | 旧教程字段、拼写或该对象类型不读取此字段 |
-| invalid id | 被引用对象不存在、依赖缺失或加载顺序错误 |
-| duplicate definition | ID 冲突、同一文件被重复打包、复制了核心对象 |
-| dependency cycle | MOD 互相依赖，无法形成加载顺序 |
-| 世界能建但内容找不到 | 没有加入生成/配方/场景入口，或解锁条件未满足 |
+| 找不到 MOD | 目录不在当前 `--userdir` 的 `mods/` 下、套了两层目录、或 ID 包含 `#` |
+| `mod.lua` 被拒绝 | 未返回单一 `ccb.ModDefinition`、使用非法 `category`、或依赖了不存在的 MOD ID |
+| `ccb.content` 校验失败并回滚 | 引用了尚未加载的材质/技能/类别 ID，或构造参数字段拼写与 `ccb_platform_v1.d.lua` 不符 |
+| 运行时静默失效或报错 | 未检查 `handle:is_valid()` 或 `res.ok`，或把瞬态 `GameHandle` 存进了 `ccb.state` |
+| `Reload Lua Mod scripts` 热重载失败 | 修改了静态 `ccb.content` 定义（热重载仅允许在静态内容指纹未变时替换运行时脚本） |
 
-## 4. 查看日志
+## 4. 离线检视存档状态与留存日志
 
-保留当前测试产生的 `debug.log`；崩溃时同时保留 `crash.log`。报告问题时附：
+对于使用 `ccb.state` 或 `ccb.tasks` 的 MOD，可以用主仓库脚本离线只读检视世界存档：
 
-- CCB 版本或提交；
-- MOD 版本与 `modinfo.json`；
-- 完整依赖列表；
-- 执行命令；
-- 第一条相关错误及其前后上下文；
-- 能复现的最小文件。
+```bash
+python3 tools/lua_api/inspect_state.py /tmp/ccb-mod-test/save/<世界名>/lua_platform_world.json --mod survivor_toolkit
+```
 
-不要只截最后一个弹窗。日志中的前一条错误通常更接近根因。
+提交 Bug 或请求排查时，请附上：
 
-## 5. 游戏内测试
+- 《大灾变：净化协议》版本号或 Git commit；
+- MOD 的 `mod.lua`、`main.lua`（或可复现最小片段）及完整依赖列表；
+- 实际执行的命令；
+- `debug.log` 中第一条相关错误及上下文（崩溃时一并附 `crash.log`）。
 
-建立只启用核心 `dda` 与目标 MOD 的世界，然后：
+## 5. 游戏内验证与记录模板
 
-1. 用调试菜单生成新增物品、怪物或 NPC；
-2. 检查显示名、描述、数值和交互；
-3. 用正常玩法验证生成、解锁、制作、掉落或任务路径；
-4. 保存并重载；
-5. 离开区域使对象卸载，再返回测试加载期行为；
-6. 对时间相关机制推进时间；
-7. 记录预期、实际结果和重复次数。
+在仅启用核心与目标 MOD 的测试世界中验证：
 
-测试怪物修改时重新生成怪物；已经保存的实例可能保留旧状态。地图生成应在未生成区域测试，旧地图块不会自动重建。
-
-## 6. 最小化问题
-
-出现只在大量 MOD 组合中发生的问题时：
-
-1. 备份世界；
-2. 新建测试世界确认不是存档损坏；
-3. 只保留核心与目标 MOD；
-4. 逐个恢复依赖或用二分法缩小组合；
-5. 把触发内容缩成最小 JSON；
-6. 判断是依赖声明、`mod_interactions`、ID 冲突还是核心 API 回归。
-
-不要直接从重要存档删除大型内容 MOD来“试试看”；缺少对象可能使存档进一步损坏。
-
-## 7. 提交前验证记录
+1. 通过调试菜单生成新增物品/怪物，核对名称、描述与属性；
+2. 沿正常玩法验证合成、消耗、`on_use`、任务或对话分支；
+3. 保存、退出并重新加载，确认 `ccb.state` 与 `ccb.tasks` 跨存档正常恢复；
+4. 离开并重新进入区块，确认长效或定时机制不会丢失或重复执行。
 
 ```markdown
 ### Test environment
-- CCB: <完整版本或提交>
-- Platform: <系统与 Tiles/Terminal>
-- Mods: dda, survivor_toolkit
-- User dir: clean temporary directory
+- Game version: <《大灾变：净化协议》完整版本或 commit>
+- Platform: <系统与 SDL3 图形 / ccb_headless>
+- Mods: ccb/dda, survivor_toolkit
+- User dir: /tmp/ccb-mod-test
 
 ### Automated
-- `./cataclysm-tiles --check-mods survivor_toolkit`: passed
+- `/usr/bin/luac -p -`: passed
+- `python3 tools/lua_api/mod_sdk.py check mods/survivor_toolkit`: passed
+- `./cataclysm-tiles --userdir /tmp/ccb-mod-test --check-mods survivor_toolkit`: passed
 
 ### Manual
-- New world created
-- Item spawned and inspected
-- Recipe completed with both component alternatives
-- Save/reload passed
+- New world created; world_ready message shown
+- Item spawned and recipe crafted
+- Save/reload and scheduled task verified
 ```
 
 下一课：[依赖与兼容](./compatibility)

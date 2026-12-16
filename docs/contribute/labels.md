@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: 标签与分流规则
-description: CCB Issue 与 PR 的类型、状态、技术栈、模块标签，以及自动分类和维护规则。
+description: 《大灾变：净化协议》Issue 与 PR 的类型、状态、技术栈、模块标签，以及自动分类和维护规则。
 ---
 
 # Issue 与 PR 标签规则
@@ -18,7 +18,7 @@ Issue 提交者通常不需要自己添加标签。先把模板填写完整，�
 |---|---|---|
 | 类型 | 这是 Bug、功能、文档还是翻译？ | `bug`、`<Enhancement / Feature>`、`<Documentation>`、`Translation` |
 | 状态 | 是否确认、重复、无效或需要帮助？ | `duplicate`、`invalid`、`stale`、`help wanted` |
-| 技术栈 | 修改主要使用什么格式或语言？ | `[C++]`、`[JSON]`、`[Markdown]`、`[Python]` |
+| 技术栈 | 修改主要使用什么格式或语言？ | `[C++]`、`[Lua]`、`[JSON]`、`[Markdown]`、`[Python]` |
 | 模块 | 影响游戏的哪个系统？ | `Map / Mapgen`、`Vehicles`、`NPC / Factions`、`Mods` |
 
 一个 Issue 或 PR 可以同时拥有多个维度的标签。例如，一个车辆 JSON Bug 修复可以同时属于 `<Bugfix>`、`[JSON]` 和 `Vehicles`。
@@ -34,7 +34,7 @@ Issue 提交者通常不需要自己添加标签。先把模板填写完整，�
 
 ### 第二步：判断有效性和影响
 
-Bug 至少要有可复现步骤、实际结果、期望结果和版本信息。分流优先级遵循 CCB 的 [`doc/ISSUE_TRIAGE.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/doc/ISSUE_TRIAGE.md)：
+Bug 至少要有可复现步骤、实际结果、期望结果和版本信息。分流优先级遵循《净化协议》主仓库的 [`ISSUES.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/ISSUES.md) 与 [`LABELS.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/LABELS.md)：
 
 1. 崩溃；
 2. 存档或地图数据丢失；
@@ -43,7 +43,7 @@ Bug 至少要有可复现步骤、实际结果、期望结果和版本信息。�
 5. 明显妨碍操作的 UX 问题；
 6. 小型不一致、数值差异和错字。
 
-功能建议不按 Bug 优先级排序，而检查它是否**具体、可实现、与 CCB 方向相关**。小到直接修改更省事的内容，不长期占用 Issue，直接提交 PR。
+功能建议不按 Bug 优先级排序，而检查它是否**具体、可实现、与《净化协议》方向相关**。小到直接修改更省事的内容，不长期占用 Issue，直接提交 PR。
 
 ### 当前通用状态标签
 
@@ -88,12 +88,13 @@ Bug 至少要有可复现步骤、实际结果、期望结果和版本信息。�
 | 触发文件 | 标签 |
 |---|---|
 | `*.cpp`、`*.h` | `[C++]` |
+| `*.lua`、`**/lua/**` | `[Lua]` |
 | `*.json` | `[JSON]` |
 | `*.md` | `[Markdown]`、通常还有 `<Documentation>` |
 | `*.py` | `[Python]` |
 | `tests/**`、`data/mods/TEST_DATA/**` | `Code: Tests` |
 | `.github/**`、`utilities/**`、`tools/**` | `Code: Tooling` |
-| `build-data/**`、`build-scripts/**`、Make/CMake 文件 | `Code: Build` |
+| `build-data/**`、`build-scripts/**`、CMake 文件 | `Code: Build` |
 | `lang/**` 或翻译相关路径 | `Translation` |
 | `gfx/**`、`sound/**` | `SDL: Tiles / Sound` |
 | 非测试、非核心的 `data/mods/**` | `Mods` |
@@ -142,7 +143,8 @@ Bug 至少要有可复现步骤、实际结果、期望结果和版本信息。�
 
 ## 维护依据
 
-- [Issue 分流原则](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/doc/ISSUE_TRIAGE.md)
+- [Issue 规范 (`ISSUES.md`)](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/ISSUES.md)
+- [标签说明 (`LABELS.md`)](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/LABELS.md)
 - [Issue 模板](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/tree/master/.github/ISSUE_TEMPLATE)
 - [PR 标签匹配](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/labeler.yml)
 - [评论命令关键词](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/comment-commands.yml)

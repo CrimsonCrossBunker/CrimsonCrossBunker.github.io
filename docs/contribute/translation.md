@@ -12,7 +12,7 @@ description: 在线翻译、校对术语，以及为开发者说明字符串提�
 
 ## 在线译者路线
 
-CCB 的官方在线翻译团队位于 [Transifex：Cataclysm-Cleanwater-Bomb / cataclysm-cleanwater-bomb](https://app.transifex.com/Cataclysm-Cleanwater-Bomb/cataclysm-cleanwater-bomb/dashboard/)。普通译文和校对在 Transifex 提交，不在 GitHub Issue 或 PR 中直接维护。
+《大灾变：净化协议》的官方在线翻译团队位于 [Transifex：Cataclysm-Cleanwater-Bomb / cataclysm-cleanwater-bomb](https://app.transifex.com/Cataclysm-Cleanwater-Bomb/cataclysm-cleanwater-bomb/dashboard/)。普通译文和校对在 Transifex 提交，不在 GitHub Issue 或 PR 中直接维护。
 
 1. 注册 Transifex 账号并申请加入目标语言团队。
 2. 先阅读项目术语、已有相似词条和上下文。
@@ -20,7 +20,7 @@ CCB 的官方在线翻译团队位于 [Transifex：Cataclysm-Cleanwater-Bomb / c
 4. 保留占位符、标签、换行和格式控制符。
 5. 提交后关注校对反馈，在实际游戏中检查显示长度和语气。
 
-如果 Transifex 页面要求登录，先登录或注册，再回到上面的 CCB 项目页面申请加入目标语言团队。不要误入 CDDA 上游翻译项目；CCB 仓库的 `.tx/config` 当前资源标识为 `o:Cataclysm-Cleanwater-Bomb:p:cataclysm-cleanwater-bomb:r:cataclysm-dda`。
+如果 Transifex 页面要求登录，先登录或注册，再回到上面的《净化协议》项目页面申请加入目标语言团队。不要误入 CDDA 上游翻译项目；《净化协议》仓库的 `.tx/config` 当前资源标识为 `o:Cataclysm-Cleanwater-Bomb:p:cataclysm-cleanwater-bomb:r:cataclysm-dda`。
 
 ### 翻译检查表
 
@@ -42,7 +42,7 @@ CCB 的官方在线翻译团队位于 [Transifex：Cataclysm-Cleanwater-Bomb / c
 
 ## 开发者路线
 
-CCB 使用 gettext 流程。当前仓库中的关键入口包括：
+《净化协议》使用 gettext 流程。当前仓库中的关键入口包括：
 
 | 文件 | 作用 |
 |---|---|
@@ -51,9 +51,9 @@ CCB 使用 gettext 流程。当前仓库中的关键入口包括：
 | `lang/compile_mo.sh` | 编译本地翻译供游戏加载 |
 | `.github/workflows/push-translation-template.yml` | 推送模板的自动化流程 |
 | `.github/workflows/build-translations.yml` | 构建翻译资源 |
-| `.tx/config` | 指向 CCB 自有 Transifex 组织、项目与资源 |
+| `.tx/config` | 指向《净化协议》自有 Transifex 组织、项目与资源 |
 
-新增 C++ 或 JSON 文本时，按 `doc/TRANSLATING.md` 使用正确的翻译类型、复数和上下文注释。MOD 本地化另见 `doc/TRANSLATING_MOD.md`。
+新增 C++ 或静态数据文本时，请按 [CCB-Docs：翻译流程 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/resources/translation/) 与 [本地化运行时 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/cpp/localization/) 使用正确的翻译函数、复数与上下文注释；Lua Platform v1 MOD 中使用 `ccb.content.text(...)` 与 `ccb.content.plural_text(...)` 标记延迟翻译文本。
 
 ```bash
 cd lang
