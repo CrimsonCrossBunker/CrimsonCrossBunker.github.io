@@ -54,7 +54,7 @@ export default function HomepageCarousel() {
             key={i}
             className={i === idx ? `${styles.slide} ${styles.slideActive}` : styles.slide}
             aria-hidden={i !== idx}>
-            <img className={styles.slideImg} src={srcOf(s.img)} alt={`${s.caption[0]}：${s.caption[1]}`} loading={i === 0 ? 'eager' : 'lazy'} />
+            <img className={styles.slideImg} src={srcOf(s.img)} alt={i18n.currentLocale === 'zh-Hans' ? `${s.caption[0]}：${s.caption[1]}` : `${s.caption[0]}: ${s.caption[1]}`} loading={i === 0 ? 'eager' : 'lazy'} />
             <div className={styles.caption}><strong>{s.caption[0]}</strong><span>{s.caption[1]}</span></div>
           </div>
         ))}
