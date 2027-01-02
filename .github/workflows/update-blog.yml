@@ -1,9 +1,8 @@
 name: 更新工作状态博客
 
 on:
-  schedule:
-    - cron: "0 1 * * 1"   # 每周一 UTC+8 09:00 自动生成上周 AI 开发周报
-    - cron: "15 1 1 * *"  # 每月 1 日 UTC+8 09:15 自动生成上月 AI 月度总结
+  # 定时周报与月报已交由云端自动化 Agent 定时生成并提 PR 合并；
+  # 此处仅保留手动触发（workflow_dispatch）供按需补跑或兜底。
   workflow_dispatch:
     inputs:
       mode:
