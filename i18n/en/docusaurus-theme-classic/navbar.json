@@ -12,7 +12,7 @@
     "description": "Navbar item with label 游戏特色"
   },
   "item.label.社区 MOD": {
-    "message": "Community MODs",
+    "message": "MODs",
     "description": "Navbar item 社区 MOD"
   },
   "item.label.教程指南": {
@@ -48,11 +48,11 @@
     "description": "Navbar item 社区"
   },
   "item.label.物品维基 ↗": {
-    "message": "Game Data ↗",
+    "message": "Wiki ↗",
     "description": "Navbar item with label 物品维基 ↗"
   },
   "item.label.开发文档 ↗": {
-    "message": "Dev Docs ↗",
+    "message": "Docs ↗",
     "description": "Navbar item with label 开发文档 ↗"
   },
   "item.label.GitHub ↗": {
