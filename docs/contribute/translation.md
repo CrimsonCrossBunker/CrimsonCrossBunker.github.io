@@ -1,71 +1,59 @@
 ---
 sidebar_position: 7
-title: 翻译贡献
-description: 在线翻译、校对术语，以及为开发者说明字符串提取和本地验证。
+title: 多语言翻译贡献
+description: 在 Crowdin 翻译平台在线翻译和校对《大灾变：净化协议》各语种词条，以及开发者的代码文本提取规范。
 ---
 
-# 翻译贡献
+# 多语言翻译贡献
 
-:::info[两条路线]
-**在线译者**不需要源码或 GitHub；**开发者**负责让新增文本具备正确上下文并进入翻译模板。
-:::
+《大灾变：净化协议》支持简体中文及多种语言，所有在线词条翻译和术语校对统一放在 **[Crowdin 翻译平台 ↗](https://zh.crowdin.com/project/cataclysm-cleanwater-bomb)**（由配套仓库 [CCB-Translations ↗](https://github.com/CrimsonCrossBunker/CCB-Translations) 自动同步）。
 
-## 在线译者路线
+- **普通译者与校对玩家**：不用下载几十个 G 的编译环境，也不用懂 Git，浏览器打开 Crowdin 就能直接翻词条、改错别字；**不要**自己手改 `.po` 文件往游戏主仓库提 PR。
+- **写 C++ 或写 Lua 的开发者**：负责在写新内容时用对翻译包装函数，让系统能把新词条提取到 Crowdin 上。
 
-《大灾变：净化协议》的官方在线翻译团队位于 [Transifex：Cataclysm-Cleanwater-Bomb / cataclysm-cleanwater-bomb](https://app.transifex.com/Cataclysm-Cleanwater-Bomb/cataclysm-cleanwater-bomb/dashboard/)。普通译文和校对在 Transifex 提交，不在 GitHub Issue 或 PR 中直接维护。
+## 在线译者怎么上手
 
-1. 注册 Transifex 账号并申请加入目标语言团队。
-2. 先阅读项目术语、已有相似词条和上下文。
-3. 从短而明确的界面文本开始，不要一次认领大量陌生机制。
-4. 保留占位符、标签、换行和格式控制符。
-5. 提交后关注校对反馈，在实际游戏中检查显示长度和语气。
+1. 打开 [Crowdin：《大灾变：净化协议》项目主页 ↗](https://zh.crowdin.com/project/cataclysm-cleanwater-bomb)，注册登录后点进你要参与的目标语言（如简体中文或其他语种）。
+2. 开翻之前先扫一眼右侧的**项目术语表（Glossary）**和同页面的已翻词条，保证常见属性、身体部位、技能名、阵营名翻译前后一致。
+3. 翻译不限制使用 AI 辅助打底，但**一切以进游戏顺畅可读为准**——机翻生硬绕口、脱离大灾变语境乱译名词或漏掉格式符的词条会被直接打回返工。
+4. 刚上手先挑短句、物品名、界面按钮这类语境清楚的词条翻，别一上来硬啃几百字又缺上下文的生僻对话。
 
-如果 Transifex 页面要求登录，先登录或注册，再回到上面的《净化协议》项目页面申请加入目标语言团队。不要误入 CDDA 上游翻译项目；《净化协议》仓库的 `.tx/config` 当前资源标识为 `o:Cataclysm-Cleanwater-Bomb:p:cataclysm-cleanwater-bomb:r:cataclysm-dda`。
+### 提交译文前必查的五处格式细节
 
-### 翻译检查表
+代码里的格式占位符一旦被误删、改成了全角符号或者弄丢了闭合标签，轻则游戏里显示一串乱码代码，重则直接在格式化字符串时报错：
 
-| 检查 | 例子 |
+| 必查项 | 原文里长什么样 | 翻译时怎么处理 |
+|---|---|---|
+| **格式化占位符** | `%s`、`%d`、`%1$s`、`{name}` | 个数和对应变量不能少，半角 `%` 和花括号不能敲成中文全角符号 |
+| **颜色与按键标签** | `<color_red>...</color>`、`<info>` | 尖括号里的英文标签名原封不动保留，只翻译夹在中间的显示文字 |
+| **常见机制专有名词** | 技能名、身体部位、武器导轨、CBM 术语 | 按术语表和现成词条统一叫法，别同一件东西在这页叫 A、那页叫 B |
+| **英文一词多义看上下文** | 比如 `Clip`（弹夹 / 剪刀修剪）、`Charge`（冲锋 / 电量 / 装药） | 看清词条附带的来源文件名和 `ctxt` 上下文注释再下笔；拿不准先去游戏或维基搜一下这个词在哪儿出现 |
+| **内部英文 ID 不能翻** | JSON / Lua 里的内部 `id`、枚举值、文件路径 | 如果某条出现疑似内部标识符，核对清楚别误翻 |
+
+## 校对与改旧译文
+
+看到游戏里现有的翻译不通顺、有错别字或者超框挡住了界面：
+
+1. 直接在 Crowdin 顶部搜索框搜那句现有的中文（或英文原文）定位词条；
+2. 提交更顺畅的新译法，并在评论框简单留一句为什么这么改（比如“游戏内是动词按钮，原译成了名词”“原译太长把侧边栏撑换行了”），省得别的译者不明就里又改回去；
+3. 碰到原文缺上下文注释导致怎么翻都有歧义（比如一个孤零零的 `Fire` 同时拿去当“开火”和“火焰”用），记下词条来源发到 [翻译贡献群（316558115）](/community) 或主仓库提 Issue，让开发者从源码里拆开上下文。
+
+## 给开发者的文本标记规矩
+
+如果你在主仓库写新代码或写内置 Lua MOD，记得按下面方式包好显示给玩家看的文字，否则提取脚本抓不到（详细接口见 [CCB-Docs：翻译流程 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/resources/translation/) 与 [C++ 本地化运行时 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/cpp/localization/)）：
+
+- **写 Lua MOD / 内置 Lua 内容**：显示名称和描述统一用 `ccb.content.text("...")` 和单复数 `ccb.content.plural_text("...", "...")`（需要区分同词异义时传 `{ context = "...", ... }`）；
+- **写 C++ 代码**：按单复数和上下文使用 `_("...")`、`n_gettext(...)`、`pgettext("上下文", "...")`，别把半截句子用 `+` 硬拼起来（不同语种语序不一样，硬拼根本没法翻）。
+
+主仓库里和本地化提取编译相关的脚本位置：
+
+| 路径 | 干什么用的 |
 |---|---|
-| 占位符数量与顺序不丢失 | `%s`、`%d`、`{name}` |
-| 游戏标签保持原样 | `<color_red>`、变量标签 |
-| 同一机制使用统一术语 | 技能、状态、身体部位、物品类别 |
-| 根据上下文处理词性 | 名词、按钮动作和完整句子不能机械共用译法 |
-| 不翻译内部 ID | JSON 的 `id`、枚举和文件名 |
+| `lang/update_pot.sh` | 扫描源码与数据更新待翻译 `.pot` 模板 |
+| `lang/extract_json_strings.py` | 从静态数据提取可翻译字段 |
+| `lang/compile_mo.sh` | 在本地把 `.po` 编译成游戏直接读取的 `.mo` 语言包供实测 |
+| `.github/workflows/push-translation-template.yml` & `build-translations.yml` | CI 自动与 `CCB-Translations` / Crowdin 同步模板及打包译文的工作流 |
 
-:::warning[不要只看孤立英文]
-词条可能有复数、性别、上下文或格式限制。上下文不清楚时先搜索游戏内容或请求开发者补充注释，不要靠猜测定稿。
-:::
+平时提功能或修 Bug 的普通 PR **不要手动改动或提交 `lang/` 下的 `.po` / `.pot` 文件**（CI 有专门防误改检查）。只有专门维护翻译提取脚本、确需改这些文件时，才在 PR 说明里按检查器要求写上 `Translation file changes are intended` 并注明生成命令。
 
-## 校对路线
-
-校对不仅是改错字，还要检查术语一致、语气、标点、界面长度和占位符。提出修改时说明使用场景和依据，避免同一个词在多个页面来回改写。
-
-## 开发者路线
-
-《净化协议》使用 gettext 流程。当前仓库中的关键入口包括：
-
-| 文件 | 作用 |
-|---|---|
-| `lang/update_pot.sh` | 更新待翻译模板 |
-| `lang/extract_json_strings.py` | 从 JSON 提取可翻译文本 |
-| `lang/compile_mo.sh` | 编译本地翻译供游戏加载 |
-| `.github/workflows/push-translation-template.yml` | 推送模板的自动化流程 |
-| `.github/workflows/build-translations.yml` | 构建翻译资源 |
-| `.tx/config` | 指向《净化协议》自有 Transifex 组织、项目与资源 |
-
-新增 C++ 或静态数据文本时，请按 [CCB-Docs：翻译流程 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/resources/translation/) 与 [本地化运行时 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/cpp/localization/) 使用正确的翻译函数、复数与上下文注释；Lua Platform v1 MOD 中使用 `ccb.content.text(...)` 与 `ccb.content.plural_text(...)` 标记延迟翻译文本。
-
-```bash
-cd lang
-./update_pot.sh
-./compile_mo.sh
-```
-
-脚本依赖和参数可能变化，执行前阅读脚本帮助与仓库工作流。`.po` 和 `.pot` 由自动流程与 Transifex 管理，普通功能 PR 不应直接修改它们。确需维护这些文件时，在 PR 正文加入检测工作流要求的 `Translation file changes are intended`，并说明原因、生成步骤和差异范围。
-
-## 完成标志
-
-- 在线贡献：词条通过格式检查，并完成至少一次上下文复核。
-- 开发贡献：新增文本能被提取，本地翻译可以编译并在游戏中显示。
-
-需要帮助时加入[翻译贡献群或 Discord](/community)。
+遇到术语拿不准或者想找人一起校对某个大模组，直接加 [翻译贡献群（316558115）或 Discord](/community)。

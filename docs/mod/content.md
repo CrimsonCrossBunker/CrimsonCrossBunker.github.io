@@ -1,36 +1,34 @@
 ---
 sidebar_position: 3
-title: 使用 ccb.content 定义内容
-description: 使用 Lua Platform v1（ccb.content）定义物品、配方、怪物、对话与钩子，并快速直达 6 篇实战 Cookbook。
+title: 用 ccb.content 加物品和配方
+description: 用 Lua 定义一件新物品和合成配方，了解两阶段数据加载与常用实战示例。
 ---
 
-# 使用 ccb.content 定义内容
+# 用 ccb.content 加物品和配方
 
-:::info[本课目标]
-**完成标志**：理解《大灾变：净化协议》两阶段内容定义模型，用纯 Lua 写出一个物品与一条配方，并通过 `--check-mods` 与游戏内制作验证
-:::
+在《大灾变：净化协议》里新增物品、装备、怪物和配方都通过 `ccb.content` 完成，不用再去翻旧版 CDDA 的 JSON 字段表或拼 EOC。
 
-在《净化协议》中，**Lua Platform v1（`ccb.content`）** 是定义游戏内容的原生入口，不再使用 `effect_on_condition`（EOC）或 `doc/JSON/` 旧式手动字段拼装。
+## 1. 两种定义内容的方式（`*.data.lua` 与 `main.lua`）
 
-## 1. 两阶段内容模型（`*.data.lua` 与 `main.lua`）
+引擎加载 MOD 内容分前后两步，按你的需求选就行：
 
-| 阶段 / 文件 | 主要接口 | 适用场景 |
-|---|---|---|
-| **Stage 1：有序静态数据**（`*.data.lua`，需在 `mod.lua` 启用 `ordered_data_files = true`） | `ccb.content.define_item`、`define_construction`、`define_monster`、`define_mapgen` 等 | 纯静态声明数据，支持引擎 FlatBuffer 缓存加速冷启动 |
-| **Stage 2：事务化构造器**（`main.lua` 及其 `require` 的子模块） | `ccb.content.Item`、`Recipe`、`Requirement`、`Monster` + `ccb.content.add(...)` | 链式构造对象并绑定 `on_use` / `on_complete` 运行时回调；校验失败自动逆序回滚 |
+| 加载阶段 | 写在什么文件 | 常用写法 | 什么时候用 |
+|---|---|---|---|
+| **第一阶段：纯静态数据** | `*.data.lua`（需在 `mod.lua` 里开 `ordered_data_files = true`） | `ccb.content.define_item`、`define_construction`、`define_monster`、`define_mapgen` 等 | 只有大量纯静态数值定义、不挂 Lua 回调函数时用，引擎能直接缓存加速启动 |
+| **第二阶段：链式构建 + 挂回调** | `main.lua` 以及它 `require` 进来的子文件 | `ccb.content.Item`、`Recipe`、`Requirement`、`Monster` 配合 `ccb.content.add(...)` | 最常用：既能定义物品配方，又能顺手挂 `on_use` 等运行时脚本；中间哪条写错了会自动整批撤回，不留半截坏数据 |
 
-详细机制见 [两阶段生命周期与运行时架构 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/lifecycle-and-architecture/)。
+两边更详细的执行顺序见 [CCB-Docs：两阶段生命周期与运行时架构 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/lifecycle-and-architecture/)。
 
-## 2. 从真实契约查起
+## 2. 动手前怎么查字段名
 
-不要凭记忆猜测字段或沿用旧版 CDDA JSON 写法。在《净化协议》源码仓库中按需查询权威接口与内置示例：
+别靠猜也别硬套旧版 JSON 字段名。直接在主仓库的 `ccb_platform_v1.d.lua` 类型声明或内置示例 `Lua_First_Example` 里搜一下就一清二楚：
 
 ```bash
 rg -n "class ItemDefinitionOptions|class RecipeDefinitionOptions" data/lua/types/ccb_platform_v1.d.lua
 ls data/mods/Lua_First_Example/content/
 ```
 
-推荐拆分组织（目录结构由作者自定，通过普通 Lua `require(...)` 加载）：
+文件拆分完全按普通 Lua 模块习惯来就行，比如在 `survivor_toolkit` 下建个 `content/` 文件夹专门放物品文件：
 
 ```text
 survivor_toolkit/
@@ -40,7 +38,7 @@ survivor_toolkit/
     └── beacon.lua
 ```
 
-## 3. 定义物品与配方（纯 Lua 垂直切片）
+## 3. 写一个“练习信标”物品和它的合成配方
 
 新建 `mods/survivor_toolkit/content/beacon.lua`：
 
@@ -53,7 +51,7 @@ function M.register(ccb)
     local beacon = content.Item {
         id = "st_practice_beacon",
         name = content.plural_text("练习信标", "练习信标"),
-        description = content.text("一个用于验证 Lua Platform v1 加载与配方的简易信标。"),
+        description = content.text("用来测试 Lua 物品定义与合成流程的小工具。"),
         symbol = "!",
         color = "light_cyan",
         category = "tools",
@@ -85,7 +83,7 @@ end
 return M
 ```
 
-然后在 `mods/survivor_toolkit/main.lua` 中加载注册：
+再把 `mods/survivor_toolkit/main.lua` 改成调用它：
 
 ```lua
 local ccb = require("ccb")
@@ -95,28 +93,26 @@ local beacon_content = require("content.beacon")
 beacon_content.register(ccb)
 ```
 
-### 关键设计说明
+跑一遍上一节教的 `--check-mods survivor_toolkit` 通过后，进游戏带一块塑料块（`plastic_chunk`）和一块废金属（`scrap`），按 `&` 打开制作菜单就能搜到并搓出“练习信标”了。
 
-- **统一 ID 前缀**：全部自有定义（如 `st_practice_beacon`）保持一致的短前缀 `st_`，避免与本体或其他 MOD 冲突；
-- **组件语义**：`recipe:component("scrap", 1)` 表示必需组件（“且”），`recipe:component_any { ... }` 表示多选一替代组件（“或”）；
-- **原生本地化**：静态文本使用 `ccb.content.text(...)` 与 `ccb.content.plural_text(...)` 延迟翻译，无需手写 JSON 翻译标记；
-- **继承修改**：如需基于现有物品增量修补而非整份复制，在构造选项中使用 `copy_from = "<目标 id>"`（完整参数见 [ccb.content API 参考 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/reference/content/)）。
+### 写的时候注意四点
 
-## 4. 6 篇实战 Cookbook 直达路由
+- **自己的 ID 统一加短前缀**：像上面的 `st_practice_beacon`，整个 MOD 的物品、配方、怪物、事件回调都固定用 `st_` 这类短前缀开头，不容易和游戏本体或其他社区 MOD 撞名。
+- **配方材料里的“且”和“或”**：`recipe:component("scrap", 1)` 是必须消耗 1 个废金属；`recipe:component_any { ... }` 是列表里任选一种能凑够数就行（比如 1 个塑料块**或** 1 张塑料片）。
+- **显示文本用 `content.text` 包起来**：物品名字和简介用 `content.text(...)` / `content.plural_text(...)`，以后就能直接接入多语言翻译，不用手写旧版翻译标记。
+- **在已有物品基础上微调**：不想从零填所有属性时，可以在构造表里加 `copy_from = "<原物品 id>"` 继承现成物品再改差异项（全部可用方法见 [ccb.content API 参考 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/reference/content/)）。
 
-不同玩法领域在 `CCB-Docs` 都有可直接对照改写的完整 Lua 示例：
+## 4. 想写护甲、怪物、法术或对话看哪篇
 
-| 你想实现的内容 | 直达 Cookbook | 核心接口 |
+更复杂的玩法在 `CCB-Docs` 都有写好的分类示例，直接点过去照着改最快：
+
+| 你要写的东西 | 对应示例文档 | 主要用到的接口 |
 |---|---|---|
-| 武器、护甲、多 Pocket 容器、合成/拆解配方与建造 | [物品、护甲、多口袋与配方/建造 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/items-and-recipes/) | `Item`、`armor_portion`、`container_pocket`、`Recipe`、`Construction` |
-| 主动物品、增益效果、突变、CBM、法术与定时任务 | [主动道具、增益效果、突变、CBM、法术与定时任务 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/active-items-buffs-and-tasks/) | `on_use`、`EffectType`、`Mutation`、`Bionic`、`Spell`、`ccb.tasks` |
-| 怪物、特殊攻击、物品掉落组与程序化地图生成 | [怪物、特殊攻击、掉落组与地图生成 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/monsters-and-mapgen/) | `Monster`、`MonsterAttack`、`extend_item_group`、`define_mapgen` |
-| 类型化 NPC 对话树、派系、营地与任务 | [NPC 对话树、阵营、营地与任务 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/dialogue-and-missions/) | `ccb.dialogue`、`Faction`、`Mission`、`ccb.services.camps` |
-| 事件订阅、行为拦截、持久状态与多人协同规范 | [事件钩子、交互拦截、持久状态与多人协同 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/hooks-state-and-coop/) | `ccb.runtime.on` / `hook`、`ccb.state`、Co-op 所有权规则 |
-| 将上游 CDDA JSON 与 EOC 改写迁入《净化协议》 | [CDDA JSON + EOC 迁入《净化协议》Lua 速查表 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/cdda-eoc-migration/) | CDDA JSON / EOC 到 Lua Platform v1 逐项对照表 |
+| 武器、护甲分部、多口袋背包、拆解配方与地形建造 | [物品、护甲、多口袋与配方/建造 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/items-and-recipes/) | `Item`、`armor_portion`、`container_pocket`、`Recipe`、`Construction` |
+| 主动使用道具、Buff 状态、变异、CBM 义体、法术与定时任务 | [主动道具、增益效果、突变、CBM、法术与定时任务 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/active-items-buffs-and-tasks/) | `on_use`、`EffectType`、`Mutation`、`Bionic`、`Spell`、`ccb.tasks` |
+| 新怪物、怪物特殊技能、往现有掉落组塞战利品、自定义建筑刷新 | [怪物、特殊攻击、掉落组与地图生成 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/monsters-and-mapgen/) | `Monster`、`MonsterAttack`、`extend_item_group`、`define_mapgen` |
+| NPC 对话分支、阵营关系、幸存者营地与任务链 | [NPC 对话树、阵营、营地与任务 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/dialogue-and-missions/) | `ccb.dialogue`、`Faction`、`Mission`、`ccb.services.camps` |
+| 监听/拦截游戏动作、跨存档存变量、兼容多人联机 | [事件钩子、交互拦截、持久状态与多人协同 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/hooks-state-and-coop/) | `ccb.runtime.on` / `hook`、`ccb.state`、联机角色归属规则 |
+| 把老的 CDDA JSON + EOC 模组移植过来 | [CDDA JSON + EOC 迁入《净化协议》Lua 速查表 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/cookbook/cdda-eoc-migration/) | JSON / EOC 与 Lua 写法逐项对照 |
 
-:::note[静态 JSON 的定位]
-JSON 在《净化协议》中仅保留用于引擎底层配置（UI、按键、配色、字体等）及遗留静态内容兼容（如部分尚未迁完的 `mapgen` / `vehicles` 静态定义），**EOC 已完全移除**。详情参阅 [JSON 契约总览 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/json/overview/)。
-:::
-
-下一课：[调试与验证](./debugging)
+写多了难免碰到报错或字段填错，下一篇看 [调试与加载检查](./debugging)。

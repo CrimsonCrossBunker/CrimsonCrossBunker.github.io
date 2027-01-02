@@ -3,9 +3,50 @@
 // 这些别名均来自 CCB/Cataclysm-DDA 的公开提交记录，并通过 GitHub
 // commit/PR 元数据核实。Git 作者名和邮箱不一定等于 GitHub 登录名。
 const KNOWN_LOGIN_BY_NAME = new Map([
+  ['lyhglytx', 'LYHGLYTX'],
+  ['g1ytx', 'LYHGLYTX'],
   ['lunaglaze', 'LunaGlaze'],
+  ['李诗琪', 'LunaGlaze'],
+  ['李詩琪', 'LunaGlaze'],
   ['eliadoarias', 'EliadOArias'],
+  ['earias', 'EliadOArias'],
+  ['lapp2333xhj', 'lapp2333xhj'],
+  ['xu wu', 'lapp2333xhj'],
+  ['fengdesign', 'nameless-feng'],
+  ['nameless-feng', 'nameless-feng'],
+  ['yuganxia', 'yuganxia'],
+  ['killa-bite', 'Killa-bite'],
+  ['zephyrflow', 'Killa-bite'],
+  ['oncehere', 'oncehere'],
+  ['wind shadow', 'OR-WindShadow'],
+  ['wind shodow', 'OR-WindShadow'],
+  ['minecrafthyr', 'OR-WindShadow'],
+  ['or-windshadow', 'OR-WindShadow'],
+  ['zihanzheng', 'ZihanZheng258'],
+  ['zihan zheng', 'ZihanZheng258'],
+  ['zihanzheng258', 'ZihanZheng258'],
+  ['c585860', 'c585860'],
+  ['liaoqi1191220430', 'QSln'],
+  ['qsln', 'QSln'],
+  ['lym666xd', 'Lym666XD'],
+  ['neethacker', 'NeetHacker-cn'],
+  ['neethacker-cn', 'NeetHacker-cn'],
+  ['download0', 'download0'],
+  ['konarimo', 'Konarimo'],
+  ['greenlan', 'greenwlan'],
+  ['greenwlan', 'greenwlan'],
+  ['xianglajic', 'xianglajic'],
   ['yuebai', 'byiyuebai'],
+  ['byiyuebai', 'byiyuebai'],
+  ['asthmatic123', 'Asthmatic123'],
+  ['martinrhan', 'martinrhan'],
+  ['keahuy', 'Keahuy'],
+  ['luxts', 'LuXts'],
+  ['reafeather', 'RedFeatherJong'],
+  ['redfeatherjong', 'RedFeatherJong'],
+  ['gtax39-0435', 'Gtax39-0435'],
+  ['sariusskelrets', 'SariusSkelrets'],
+  ['dobbry-vechur', 'dobbry-vechur'],
   ['np4huk', 'np4Huk'],
   ['guardian dll', 'GuardianDll'],
   ['john candlebury', 'John-Candlebury'],
@@ -35,9 +76,31 @@ const KNOWN_LOGIN_BY_NAME = new Map([
   ['explosiverunes', 'ExplosiveRunes'],
   ['kuutekitty', 'kuutekitty'],
   ['dedmemdev', 'dedmemdev'],
+  ['haveric', 'haveric'],
+  ['johnson', 'Relvl'],
 ]);
 
 const KNOWN_LOGIN_BY_EMAIL = new Map([
+  ['lyhxit@gmail.com', 'LYHGLYTX'],
+  ['shiqi.luna@outlook.com', 'LunaGlaze'],
+  ['2144359102@qq.com', 'EliadOArias'],
+  ['swat520cn@163.com', 'lapp2333xhj'],
+  ['laofeng@tutamail.com', 'nameless-feng'],
+  ['601299986@qq.com', 'yuganxia'],
+  ['hzl2928963@gmail.com', 'Killa-bite'],
+  ['877243276@qq.com', 'Killa-bite'],
+  ['2552777415@qq.com', 'OR-WindShadow'],
+  ['z819932926@gmail.com', 'ZihanZheng258'],
+  ['c585860@163.com', 'c585860'],
+  ['2789488935@xiaomi.com', 'QSln'],
+  ['yiminglu97@gmail.com', 'Lym666XD'],
+  ['sxl2723724629@gmail.com', 'NeetHacker-cn'],
+  ['274168617@qq.com', 'download0'],
+  ['largehard404@gmail.com', 'greenwlan'],
+  ['asthmatic@outlook.com', 'Asthmatic123'],
+  ['martinrhan@126.com', 'martinrhan'],
+  ['1776137198@qq.com', 'LuXts'],
+  ['wangshujiong@gmail.com', 'RedFeatherJong'],
   ['dorchadas@gmail.com', 'Standing-Storm'],
   ['antisim009@gmail.com', 'GuardianDll'],
   ['johncandlebury@gmail.com', 'John-Candlebury'],
@@ -67,7 +130,17 @@ const KNOWN_LOGIN_BY_EMAIL = new Map([
   ['explosiverunesllc@gmail.com', 'ExplosiveRunes'],
   ['lifeisneat69@gmail.com', 'kuutekitty'],
   ['unkown3587@gmail.com', 'dedmemdev'],
+  ['johnssoft@ya.ru', 'Relvl'],
 ]);
+
+const DISPLAY_NAME_BY_LOGIN = new Map([
+  ['lyhglytx', 'g1ytx'],
+]);
+
+function displayNameForLogin(login, fallback = '') {
+  if (!login) return fallback || '未知贡献者';
+  return DISPLAY_NAME_BY_LOGIN.get(String(login).toLowerCase()) || login;
+}
 
 function collapseDuplicatedName(name) {
   if (name.length % 2 !== 0) return name;
@@ -90,7 +163,7 @@ function knownLogin(name, email = '') {
 }
 
 function isMergeCommitSubject(subject) {
-  return /^merge(?:\s+pull\s+request\b|\s+branch\b|\s+remote-tracking\s+branch\b|\s+tag\b|\s*:)/i
+  return /^merge(?:\s+pull\s+request\b|\s+branch\b|\s+remote-tracking\s+branch\b|\s+tag\b|\s+commit\b|\s*:)/i
     .test(String(subject || '').trim());
 }
 
@@ -102,6 +175,7 @@ module.exports = {
   KNOWN_LOGIN_BY_NAME,
   cleanName,
   compareContributorStats,
+  displayNameForLogin,
   isMergeCommitSubject,
   knownLogin,
 };

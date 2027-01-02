@@ -1,61 +1,55 @@
 ---
 sidebar_position: 4
 title: 测试与调试
-description: 使用《大灾变：净化协议》三层快速测试金字塔与 tools/agent 静态门禁完成精准验证。
+description: 按改动范围选用三层快速测试与 tools/agent 静态边界检查脚本。
 ---
 
 # 测试与调试
 
-:::info[本课目标]
-**完成标志**：能根据改动范围选择最窄、最快的验证层级，并在 PR 中如实记录命令、seed 与作用域
-:::
+改完代码不用每次都把几千条全量集成测试从头跑到尾。按你动了哪一层选最贴近的一档检查，几秒到几十秒就能验出有没有改坏东西（完整命令清单见 [CCB-Docs：验证快速入门 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/validation/quickstart/) 与 [三层测试说明 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/validation/testing/)）。
 
-完整策略与命令清单见：[验证快速入门 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/validation/quickstart/)、[三层测试金字塔与验证策略 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/validation/testing/) 与 [调试与故障定位 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/validation/debugging/)。
+## 1. 三层测试分别什么时候用
 
-## 1. 三层快速测试金字塔
-
-《净化协议》将绝大多数日常回归收敛在秒级、低内存的隔离测试中：
-
-| 层级 | 入口与目标 | 典型耗时与特性 | 适用场景 |
+| 层级 | 测试目标 | 速度与特点 | 适合验什么改动 |
 |---|---|---|---|
-| **Tier 1** | `tests/standalone/`（31 个纯 L0/L1 CTest + `sim_link_probe_test`） | **`< 3s`、`< 50 MB` RAM**；零 SDL3/Lua 依赖，支持 ASan/UBSan | `src/core/`、`src/protocol/`、`src/sim/`、`ChoiceSpec`、`component_codec` |
-| **Tier 2** | `ccb_headless` 确定性重放 + `Lua Platform v1` 契约/Mod 检查 | **Lua 改动 `0s` C++ 重编** | 多回合 `--seed` 重放、`--verify-only`、`--check-mods`、`tools/lua_api/` 测试 |
-| **Tier 3** | `cata_test` / `cata_test-tiles`（Catch2 核心集成测试） | 全数据/跨领域集成 | 配合 `-DCATA_TEST_SUITE=lua\|focused` 与标签过滤器、`--rng-seed` |
+| **第一层** | `tests/standalone/`（31 组纯 L0/L1 独立测试） | **3 秒内跑完、内存不到 50 MB**；不依赖 SDL3 和 Lua，方便开内存越界检测 | `src/core/`、`src/protocol/`、`src/sim/`、非阻塞交互协议与序列化组件 |
+| **第二层** | `ccb_headless` 无头回放 + Lua 接口与 MOD 检查 | 改纯 Lua 脚本 **0 秒重编 C++** | 固定随机种子多回合步进、`--verify-only`、`--check-mods`、`tools/lua_api/` 单测 |
+| **第三层** | `cata_test` / `cata_test-tiles` 核心集成测试 | 加载完整游戏数据验跨模块联动 | 务必加上标签或用例名过滤（别不带参数硬跑全量）并记录 `--rng-seed` |
 
-### 常用分层命令
+### 常用命令
 
 ```bash
-# Tier 1：纯 L0/L1 独立测试
+# 第一层：纯底层与模拟独立测试
 cmake -S tests/standalone -B out/standalone -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build out/standalone --parallel 2
 ctest --test-dir out/standalone --output-on-failure
 
-# Tier 2：无头确定性步进与 Lua Platform v1 契约检查
+# 第二层：无头确定性回合步进与 Lua 接口单测
 ./out/build/linux-tiles-sounds-x64/src/RelWithDebInfo/ccb_headless \
   --seed 424242 --turns 20 --datadir data --user-dir /tmp/ccb_run
 python3 -m unittest discover -s tools/lua_api -p 'test_*.py'
 
-# Tier 3：聚焦 Catch2 用例（避免无过滤跑全量）
+# 第三层：按标签筛选跑核心集成测试
 ./out/build/linux-tiles-sounds-x64/tests/RelWithDebInfo/cata_test-tiles "[refactor_safety]" --rng-seed 12345
 ```
 
-## 2. `tools/agent/` 静态架构门禁（`< 3s`）
+## 2. 静态架构边界检查脚本（3 秒内跑完）
 
-修改 `src/` 代码边界、头文件或元数据时，提交前应先运行匹配门禁（禁止扫描 `obj-lua/`）：
+只要动了 `src/` 下的头文件包含、新增了 `.cpp/.h` 文件或者改了大文件，提交前先在本地跑一遍 `tools/agent/` 下的静态检查（同样严禁扫描 `obj-lua/`）：
 
-| 门禁脚本 | 检查内容 |
+| 检查脚本 | 查什么问题 |
 |---|---|
-| `python3 tools/agent/check_arch_boundaries.py --check --strict-target` | 四层单向包含、`.cpp <= 800L` 软上限 / `1000L` 硬上限、`src/` 根目录冻结 `<= 5` 文件、禁止 `g->`/`avatar` |
-| `python3 tools/agent/check_ui_blocking.py --check` | 核心/领域/活动零阻塞弹窗（`U1=U2=U3=U5=0`） |
-| `python3 tools/agent/check_sim_link_wall.py --link-probe` | `ccb_sim` 对前端/SDL/ImGui/curses 符号未解析引用 `B0 = 0` |
-| `python3 tools/agent/check_include_hygiene.py --manifest-only` | 头文件包含卫生与条件宏保护清单 |
-| `python3 tools/agent/check_refactor_completion.py --wp` | 全仓反巨石与架构指标棘轮 |
-| `python3 tools/agent/check_project_metadata.py` | 仓库元数据、文档影响与路由一致性 |
+| `python3 tools/agent/check_arch_boundaries.py --check --strict-target` | 四层是否出现反向引用、单文件是否超过 `800` 行、`src/` 根目录是否违规加文件、是否混回旧全局指针 |
+| `python3 tools/agent/check_ui_blocking.py --check` | 模拟层、玩法领域层与活动层是否偷偷调了阻塞式界面弹窗 |
+| `python3 tools/agent/check_sim_link_wall.py --link-probe` | `ccb_sim` 静态库是否零前端/SDL/ImGui 符号依赖 |
+| `python3 tools/agent/check_include_hygiene.py --manifest-only` | 头文件包含规范与宏保护检查 |
+| `python3 tools/agent/check_refactor_completion.py --wp` | 全仓库大文件拆分与架构指标防退化检查 |
+| `python3 tools/agent/check_project_metadata.py` | 仓库配置元数据与文档影响字段一致性 |
 
-## 3. 调试与故障定位要点
+## 3. 查崩溃与存档状态的实用技巧
 
-- **先复现再修**：记录《净化协议》commit、CMake preset、存档副本、MOD 列表、`--seed` 与 `debug.log` 中的第一条有效错误；
-- **隔离状态检查**：使用 `python3 tools/lua_api/inspect_state.py <world>/lua_platform_world.json --mod <ID>` 只读排查持久 Lua 状态；
-- **内存越界排查**：在 `tests/standalone/` 开启 `-fsanitize=address,undefined` 快速定位，代价远低于全游戏重编。
+- **先固定复现现场再改代码**：记下出问题时的 commit、CMake 预设、最小坏档、`--seed` 随机种子以及 `config/debug.log` 里报出的第一条错误；
+- **直接查看存档里的 Lua 持久数据**：跑 `python3 tools/lua_api/inspect_state.py <存档世界目录>/lua_platform_world.json --mod <模组ID>` 就能直接看存进去的表结构；
+- **查内存越界与野指针**：优先把复现写成 `tests/standalone/` 用例并加上 `-fsanitize=address,undefined` 编译，比直接挂着完整图形客户端重编快几十倍。
 
-下一课：[提交贡献](./contributing)
+本地验证通过后，最后看 [代码规范与提交要求](./contributing)。

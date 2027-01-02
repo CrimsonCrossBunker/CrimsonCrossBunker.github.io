@@ -1,6 +1,7 @@
 import React from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useBlogPost} from '@docusaurus/plugin-content-blog/client';
 import {useDateTimeFormat} from '@docusaurus/theme-common/internal';
 import styles from './styles.module.css';
@@ -9,15 +10,14 @@ function Spacer() {
   return <>{' · '}</>;
 }
 
-// 兼容尚未写入 author_badges 的历史自动文章。
-const DEFAULT_BADGES = ['每日最佳员工', '勤奋贡献者', '积极贡献者', '合并大王'];
-
 function AuthorChip({author, imgUrl, link, badge}) {
   return (
     <div className={styles.chip}>
-      <span className={clsx(styles.chipBadge, badge && styles[`badge${badge}`])}>
-        {badge}
-      </span>
+      {badge && (
+        <span className={clsx(styles.chipBadge, styles[`badge${badge}`])}>
+          {badge}
+        </span>
+      )}
       <Link href={link} className={styles.chipLink}>
         {imgUrl && (
           <img className={styles.chipAvatar} src={imgUrl} alt="" />
@@ -31,6 +31,8 @@ function AuthorChip({author, imgUrl, link, badge}) {
 }
 
 export default function BlogPostItemHeaderInfo({className}) {
+  const {i18n} = useDocusaurusContext();
+  const isZh = i18n.currentLocale === 'zh-Hans';
   const {metadata, assets, frontMatter} = useBlogPost();
   const {date, readingTime} = metadata;
   const authors = metadata.authors;
@@ -45,8 +47,8 @@ export default function BlogPostItemHeaderInfo({className}) {
 
   const badges = Array.isArray(frontMatter.author_badges)
     ? frontMatter.author_badges
-    : DEFAULT_BADGES;
-  const awardedAuthors = authors.slice(0, badges.length);
+    : [];
+  const awardedAuthors = badges.length > 0 ? authors.slice(0, badges.length) : [];
 
   return (
     <div className={clsx(styles.container, className)}>
@@ -55,7 +57,17 @@ export default function BlogPostItemHeaderInfo({className}) {
         {typeof readingTime !== 'undefined' && readingTime > 0 && (
           <>
             <Spacer />
-            <span>{Math.ceil(readingTime)} 分钟阅读</span>
+            <span>
+              {isZh
+                ? `${Math.ceil(readingTime)} 分钟阅读`
+                : `${Math.ceil(readingTime)} min read`}
+            </span>
+          </>
+        )}
+        {badges.length === 0 && authors.length === 1 && authors[0]?.name && (
+          <>
+            <Spacer />
+            <span>{authors[0].name}</span>
           </>
         )}
       </div>

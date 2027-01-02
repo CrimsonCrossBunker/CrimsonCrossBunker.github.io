@@ -1,52 +1,47 @@
 ---
 sidebar_position: 1
-title: 开发者教程总览
-description: 理解《大灾变：净化协议》四层架构（L0–L3）、SDL3 与 Lua Platform v1，并导航至 CCB-Docs 核心开发文档。
+title: 编译与开发总览
+description: 了解《大灾变：净化协议》的四层单向依赖架构（L0–L3）、SDL3 与 Lua 接口，并直达 CCB-Docs 开发文档。
 ---
 
-# 开发者教程
+# 编译与开发总览
 
-:::info[路线档案]
-**适合**：准备修改 C++17 引擎、构建系统、Native Lua 绑定或基础设施的贡献者　·　**前置**：Git 与命令行基础　·　**权威手册**：[CCB-Docs 双语开发文档 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/)
-:::
+《大灾变：净化协议》底层采用 **C++17 + SDL3 + Lua（`require("ccb")`）** 技术栈，并把核心源码拆分为**四层单向依赖结构（L0–L3）**。这里列出本地配环境、编译和跑测试的上手步骤；各模块完整的接口说明以 **[CCB-Docs 开发文档 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/)** 与主仓库根目录的 `AGENTS.md` 为准。
 
-现代《大灾变：净化协议》采用 **C++17 + SDL3 + Lua Platform v1（`require("ccb")`）** 技术栈，并将核心引擎重整为**四层单向依赖架构（L0–L3）**。本栏目提供快速入门与路由；完整架构规范、构建细节与门禁契约以 [CCB-Docs](https://crimsoncrossbunker.github.io/CCB-Docs/) 及主仓库 `AGENTS.md` 为准。
+## 四层单向依赖结构（L0 → L3）
 
-## 四层单向依赖架构（L0 → L3）
+依赖方向只准从上层调下层，**底层代码严禁反向引用高层头文件或前端界面库**：
 
-依赖方向严格单向向下：**高层可调用低层，低层严禁反向包含高层或链接前端 UI 库**。
-
-| 层级 | 目录 | 核心类型与职责 | 隔离边界 |
+| 层级 | 源码目录 | 主要负责内容 | 隔离边界 |
 |---|---|---|---|
-| **L0** | `src/core/`、`src/protocol/` | `ccb::core::status`、`ChoiceSpec`、`ChoiceAnswer`、`WorldCommand`、`CommandResult`、`component_schema`、`actor_handle` | C++17 基础库（`ccb_core` / `ccb_protocol`），零模拟状态与 UI 依赖 |
-| **L1** | `src/sim/`、`src/domains/`、`src/activities/` | `WorldRuntime`、`ContentDatabase`、`CommandDispatcher`、`ChoiceSession`、`IScriptHookRegistry`、`component_codec` 与 19 个领域模块 | 编译为静态库 `ccb_sim`；**零 UI、零 `g->`/`avatar`、零多线程同步原语** |
-| **L2** | `src/scripting/`、`src/session/` | `Lua Platform v1`（`sol2` 绑定、`ordered_data_session`、代际安全 `game_handle`）与 `WorldSession` / 回放 / 多人联机会话 | 与 L1 一起组成无界面程序 `ccb_headless`；不得包含 L3 渲染/弹窗头 |
-| **L3** | `src/legacy_frontends/` | SDL3 GPU 渲染、ImGui、音频、`ui_adaptor`、菜单与对话框消费 `ChoiceSpec` | 隔离在 `legacy_frontends/`；`CURSES` 与 `ImTui` 已冻结/退役 |
+| **L0** | `src/core/`、`src/protocol/` | 基础状态类型、非阻塞交互请求与应答结构、世界指令、组件结构与实体句柄 | 纯 C++17 基础库（`ccb_core` / `ccb_protocol`），不带任何模拟状态和界面依赖 |
+| **L1** | `src/sim/`、`src/domains/`、`src/activities/` | 世界运行时、静态内容库、指令分发、脚本钩子注册表与 19 个玩法领域模块 | 编译为静态库 `ccb_sim`；不绑任何界面弹窗、旧版全局单例或多线程锁 |
+| **L2** | `src/scripting/`、`src/session/` | Lua 原生接口绑定、有序静态数据加载、安全实体句柄，以及单机/回放/多人联机会话管理 | 与 L1 一起组成无窗口程序 `ccb_headless`，不引用 L3 渲染和弹窗代码 |
+| **L3** | `src/legacy_frontends/` | SDL3 图形渲染、ImGui 界面、音频播放、菜单与输入交互 | 集中隔离在前端目录；旧版字符终端前端已停用退役 |
 
-此外，`src/` 根目录文件数冻结在 `<= 5` 边界内，**`EOC`（`effect_on_condition`）与 `class avatar` 已彻底移除**：玩家与 NPC 共用同构 `Character`，玩家会话态归入 `PlayerSessionState`。
+此外，`src/` 根目录已冻结不再新增杂散文件，旧版 JSON `EOC` 与玩家专属旧类已彻底移除，玩家和 NPC 统一共用同一套角色结构与会话状态。
 
-## 学习与文档导航
+## 上手步骤与常用手册
 
-| 课程 / 入口 | 完成标志 / 用途 |
+| 你要做的事 | 看哪篇 |
 |---|---|
-| [准备开发环境](./environment) | 建立 Fork、分支、CMake `compile_commands.json` 与 LuaLS 配置 |
-| [编译游戏](./build) | 使用唯一构建系统 `CMake + Ninja + CMakePresets.json` 构建目标 |
-| [测试与调试](./testing) | 运行三层测试金字塔（`tests/standalone` → `ccb_headless` → `cata_test`）与 `tools/agent/` 门禁 |
-| [提交贡献](./contributing) | 遵守反巨石限制、指定 `Responsible human` 并提交规范 PR |
-| [架构与四层边界 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/architecture/overview/) | 深入阅读 L0–L3 架构、扩展契约卡与链接墙约束 |
-| [项目地图与权威边界 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/architecture/project-map/) | 按子系统查询 `ai/project-map.yml`、测试路由与文件边界 |
+| Fork 仓库、建分支、配好编辑器代码跳转与 Lua 补全 | [1. 准备开发环境](./environment) |
+| 用 `CMake + Ninja + CMakePresets.json` 编译图形版与无窗口模拟版 | [2. 编译游戏](./build) |
+| 按改动范围选最快的测试层级与静态架构检查脚本 | [3. 测试与调试](./testing) |
+| 了解单文件行数上限、大文件预拆分与真人负责人要求 | [4. 代码规范与提交要求](./contributing) |
+| 查阅四层边界细节与子系统目录地图 | [CCB-Docs：项目架构总览 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/architecture/overview/) · [项目目录地图 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/architecture/project-map/) |
 
-## 仓库核心目录速览
+## 主仓库关键目录
 
-| 目录 | 职责 |
+| 目录或文件 | 作用 |
 |---|---|
-| `AGENTS.md` & `*/AGENTS.md` | 仓库与各子系统的本地规则、边界和验证入口 |
-| `src/` | 四层 C++17 引擎、模拟领域、`Lua Platform v1` 绑定与 SDL3 前端 |
-| `data/lua/` & `data/mods/` | `Lua Platform v1` 契约（`ccb_platform_v1.d.lua`）、内置 MOD 与 `*.data.lua` |
-| `tests/standalone/` & `tests/` | Tier 1 独立 L0/L1 测试与 Tier 3 Catch2 核心集成测试 |
-| `tools/agent/` & `tools/lua_api/` | 架构边界、零弹窗审计、反巨石棘轮与 Lua 契约检查脚本 |
-| `CMakePresets.json` & `.github/workflows/` | 全平台 CMake 预设与 CI 验证矩阵 |
+| `AGENTS.md` 与各子目录 `AGENTS.md` | 仓库与各个子模块的边界规矩和推荐测试命令 |
+| `src/` | L0–L3 四层 C++17 源码、Lua 绑定与 SDL3 图形前端 |
+| `data/lua/` 与 `data/mods/` | Lua 类型声明（`ccb_platform_v1.d.lua`）、55 个内置大型 MOD 与数据脚本 |
+| `tests/standalone/` 与 `tests/` | 第一层秒级独立测试与第三层完整集成测试 |
+| `tools/agent/` 与 `tools/lua_api/` | 架构边界检查、阻塞弹窗检查、文件行数检查与 Lua 接口校验脚本 |
+| `CMakePresets.json` 与 `.github/workflows/` | 各系统平台统一编译预设与自动检查流水线 |
 
-:::warning[禁止扫描的路径]
-严禁扫描、索引、读取或修改本地构建缓存目录 `obj-lua/` 与 `tests/obj-lua/`。
+:::warning[禁止触碰的本地缓存路径]
+切勿扫描、读取、索引或修改 `obj-lua/` 与 `tests/obj-lua/` 目录。
 :::

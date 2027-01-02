@@ -1,0 +1,21 @@
+.title {
+  font-size: clamp(1.45rem, 1.15rem + 1.1vw, 2.05rem);
+  line-height: 1.32;
+  margin-bottom: 0.45rem;
+}
+
+.pinBadge {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-right: 0.55rem;
+  padding: 0.14rem 0.56rem;
+  border-radius: 6px;
+  border: 1px solid var(--ccb-cyan);
+  background: rgba(110, 231, 191, 0.16);
+  color: var(--ccb-cyan);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+}

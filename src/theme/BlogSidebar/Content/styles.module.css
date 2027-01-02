@@ -1,0 +1,77 @@
+.sidebarWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.independentGroup {
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--ccb-line);
+}
+
+.groupTitle {
+  margin-bottom: 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ccb-cyan);
+  letter-spacing: 0.04em;
+}
+
+.monthGroups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.monthDetails {
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius-sm);
+  background: rgba(110, 231, 191, 0.02);
+}
+
+.monthDetails[open] {
+  border-color: var(--ccb-line-strong);
+}
+
+.monthHeading {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.65rem;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ccb-text);
+  user-select: none;
+}
+
+.monthHeading::-webkit-details-marker {
+  display: none;
+}
+
+.caret {
+  display: inline-block;
+  color: var(--ccb-cyan);
+  font-size: 0.78rem;
+  transition: transform 0.15s ease;
+}
+
+.monthDetails[open] .caret {
+  transform: rotate(90deg);
+}
+
+.count {
+  margin-left: auto;
+  padding: 0.06rem 0.4rem;
+  border-radius: 999px;
+  background: var(--ccb-bg-soft);
+  color: var(--ccb-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.monthItems {
+  padding: 0.35rem 0.5rem 0.55rem 0.75rem;
+  border-top: 1px solid var(--ccb-line);
+}

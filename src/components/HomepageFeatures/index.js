@@ -5,25 +5,25 @@ import styles from './styles.module.css';
 
 const COPY = {
   'zh-Hans': {
-    kicker: '访问路径', title: '你今天想做什么？', intro: '从游玩、安装 MOD 到开始创作，每条路线都给出下一步。',
+    kicker: '快速导航', title: '常用入口', intro: '按游玩、装 Mod、写 Mod、改代码、做翻译和数据查询直接进对应页面。',
     paths: [
-      {code: '01', label: 'PLAY', title: '新人教程', desc: '从下载、设置到第一天和第一周，建立可靠的生存节奏。', to: '/docs/newbie/intro', meta: '零基础 · 玩家'},
-      {code: '02', label: 'MODS', title: '寻找 MOD', desc: '查看维护方式、适配版本和验证状态，再通过 Catapult 安装。', to: '/mods', meta: '玩家 · 一键安装'},
-      {code: '03', label: 'LUA', title: '制作 Lua MOD', desc: '使用当前 Lua Platform v1 创建、检查并登记外部 MOD。', to: '/docs/mod/intro', meta: '入门 · 创作'},
-      {code: '04', label: 'BUILD', title: '开发《净化协议》', desc: '搭建环境、编译、验证修改，并通过规范流程提交代码。', to: '/docs/dev/intro', meta: '进阶 · 开发'},
-      {code: '05', label: 'LOCALIZE', title: '翻译贡献', desc: '无需编程即可参与，也包含字符串标记、提取和本地验证。', to: '/docs/contribute/translation', meta: '零基础 · 语言'},
-      {code: '06', label: 'GUIDE', title: '游戏数据百科', desc: '搜索《净化协议》的物品、怪物、配方和地形数据。', to: 'https://crimsoncrossbunker.github.io/CCB-GUIDE/', meta: '在线 · 玩家工具'},
+      {code: '01', label: '教程', title: '新人教程', desc: '下载安装、启动器设置，以及刚开局前几天怎么活下来。', to: '/docs/newbie/intro', meta: '新手必看'},
+      {code: '02', label: '目录', title: '社区 MOD', desc: '看有哪些社区 Mod、谁在维护、适配哪个版本，用启动器直接装。', to: '/mods', meta: '找 Mod'},
+      {code: '03', label: '创作', title: '写社区 MOD', desc: '用现在的 Lua 接口写新玩法、跑本地检查并登记分享。', to: '/docs/mod/intro', meta: 'Mod 教程'},
+      {code: '04', label: '代码', title: '编译与开发', desc: '配编译环境、跑测试，按仓库规矩提 Pull Request。', to: '/docs/dev/intro', meta: '开发文档'},
+      {code: '05', label: '翻译', title: '参与翻译', desc: '不用写代码，直接在 Crowdin 上翻词条或校对游戏里的多语言文本。', to: '/docs/contribute/translation', meta: 'Crowdin'},
+      {code: '06', label: '查询', title: '物品与数据查询器', desc: '网页端直接搜当前版本的物品、怪物、合成配方和地形数据。', to: 'https://crimsoncrossbunker.github.io/CCB-GUIDE/', meta: '在线工具'},
     ],
   },
   en: {
-    kicker: 'Access routes', title: 'What do you want to do?', intro: 'Each route gives you a clear next step, from playing and installing MODs to creating one.',
+    kicker: 'Quick Links', title: 'Where to Go Next', intro: 'Direct links for playing, installing mods, writing Lua mods, building from source, translating, and searching game data.',
     paths: [
-      {code: '01', label: 'PLAY', title: 'New player guide', desc: 'Download, configure, and establish a reliable rhythm for your first days.', to: '/docs/newbie/intro', meta: 'Beginner · Player'},
-      {code: '02', label: 'MODS', title: 'Find MODs', desc: 'Check ownership, compatible versions, and validation status, then install with Catapult.', to: '/mods', meta: 'Player · Easy install'},
-      {code: '03', label: 'LUA', title: 'Create a Lua MOD', desc: 'Use Lua Platform v1 to create, check, and register an external MOD.', to: '/docs/mod/intro', meta: 'Beginner · Creator'},
-      {code: '04', label: 'BUILD', title: 'Develop Cataclysm: Cleanwater Bomb', desc: 'Set up, build, validate changes, and contribute through the project workflow.', to: '/docs/dev/intro', meta: 'Advanced · Developer'},
-      {code: '05', label: 'LOCALIZE', title: 'Translate', desc: 'Contribute without programming, or work on extraction and local validation.', to: '/docs/contribute/translation', meta: 'Beginner · Language'},
-      {code: '06', label: 'GUIDE', title: 'Game data guide', desc: 'Search Cataclysm: Cleanwater Bomb items, monsters, recipes, terrain, and other game data.', to: 'https://crimsoncrossbunker.github.io/CCB-GUIDE/', meta: 'Online · Player tool'},
+      {code: '01', label: 'PLAY', title: 'New player guide', desc: 'Download, set up the launcher, and survive your first days.', to: '/docs/newbie/intro', meta: 'Player guide'},
+      {code: '02', label: 'MODS', title: 'Community MODs', desc: 'See available community mods, maintainers, and compatible versions.', to: '/mods', meta: 'Browse mods'},
+      {code: '03', label: 'LUA', title: 'Write a Lua MOD', desc: 'Build new mechanics in Lua, validate locally, and list your mod.', to: '/docs/mod/intro', meta: 'Modding docs'},
+      {code: '04', label: 'CODE', title: 'Build & develop', desc: 'Set up your compiler, run tests, and submit pull requests.', to: '/docs/dev/intro', meta: 'Dev docs'},
+      {code: '05', label: 'L10N', title: 'Translate on Crowdin', desc: 'Translate or proofread in-game strings without writing code.', to: '/docs/contribute/translation', meta: 'Localization'},
+      {code: '06', label: 'DATA', title: 'Item & data lookup', desc: 'Search items, monsters, recipes, and terrain data in your browser.', to: 'https://crimsoncrossbunker.github.io/CCB-GUIDE/', meta: 'Web tool'},
     ],
   },
 };
@@ -35,7 +35,7 @@ export default function HomepageFeatures() {
     <section className={styles.paths}>
       <div className="container">
         <header className={styles.head}>
-          <div><span>ACCESS ROUTES / {copy.kicker}</span><Heading as="h2">{copy.title}</Heading></div>
+          <div><span>{copy.kicker}</span><Heading as="h2">{copy.title}</Heading></div>
           <p>{copy.intro}</p>
         </header>
         <div className={styles.grid}>
