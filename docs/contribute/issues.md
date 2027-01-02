@@ -1,136 +1,91 @@
 ---
 sidebar_position: 2
-title: 提交 Issue
-description: 从检索、复现和导出存档开始，提交一份能被开发者处理的《大灾变：净化协议》Bug 或功能建议。
+title: 报 Bug 与提建议
+description: 怎么把《大灾变：净化协议》的 Bug 复现、坏档和日志一次发全，让开发者拿到就能修。
 ---
 
-# 提交 Issue
+# 报 Bug 与提建议
 
-:::info[本课目标]
-**完成标志**：维护者不用反复追问版本、存档和复现条件，就能判断问题类型并开始复现或讨论
-:::
+报 Bug 最怕只有一句“我闪退了”“某把枪坏了”——没版本号、没存档、没触发步骤，开发者在几千个文件里根本没法猜现场。只要按下面把关键信息一次给齐，修起来通常很快。
 
-《大灾变：净化协议》的 Issue 只在 [CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues) 提交。游戏 Bug 和功能建议使用不同模板；翻译、一般提问和只需直接修改的错别字有各自入口。
+## 先选对反馈入口
 
-## 先选择正确入口
-
-| 你遇到的情况 | 正确入口 |
+| 你的情况 | 直接发去哪 |
 |---|---|
-| 游戏崩溃、存档异常、机制没有按设计工作 | [问题反馈 / Bug Report](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues/new?template=bug_report.yml) |
-| 想改变现有设计、增加机制或内容 | [功能建议 / Feature Proposal](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues/new?template=feature_proposal.yml) |
-| 在线翻译、术语或校对 | [《净化协议》Transifex 项目](https://app.transifex.com/Cataclysm-Cleanwater-Bomb/cataclysm-cleanwater-bomb/dashboard/) |
-| 能直接修复的错别字或小型内容改动 | 直接提交 [PR](./pull-requests)，无需先建 Issue |
-| 安装、玩法或一般使用问题 | 先到[社区](/community)提问 |
-| 网站文档有误 | 到[网站仓库](https://github.com/CrimsonCrossBunker/CrimsonCrossBunker.github.io/issues)反馈或直接修改 |
+| 习惯用 GitHub，报崩溃、坏档或明确的代码 Bug | [主仓库 GitHub Bug Report 模板 ↗](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues/new?template=bug_report.yml) |
+| 没有 GitHub 账号，在国内用中文反馈游戏 Bug | 填进 [社区在线 Bug 收集表 ↗](https://docs.qq.com/sheet/DZVJad2t0SkVFcHB0?tab=l5w98p)，或按 [标准格式](/community) 发在官方 1/2 群由表格维护员整理入表 |
+| 想提新机制、平衡调整或玩法改动方案 | [主仓库 Feature Proposal 模板 ↗](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/issues/new?template=feature_proposal.yml) |
+| 翻译错别字、漏翻或术语不统一 | [Crowdin 翻译平台 ↗](https://zh.crowdin.com/project/cataclysm-cleanwater-bomb) |
+| 你自己已经知道怎么修的小问题 | 不用先开 Issue，直接提 [Pull Request](./pull-requests) |
+| 新手不会装游戏、不知道某个机制怎么玩 | 先去 [官方交流群](/community) 问群友 |
+| 官网教程或页面链接写错了 | 提给 [官网仓库 Issues ↗](https://github.com/CrimsonCrossBunker/CrimsonCrossBunker.github.io/issues) |
 
-:::warning[“和我预期不同”不一定是 Bug]
-如果程序行为符合当前设计，而你希望它改变，这是功能建议。崩溃、数据丢失、明显违反既定规则或无法完成原本支持的操作，才更可能是 Bug。
+:::warning[先分清是真 Bug 还是机制建议]
+崩溃闪退、存档读不出来、报错弹窗、或者说明写着能做但按下去失效，这叫 **Bug**；如果程序本来就是这么设计的，只是你觉得数值不合理或想换一种玩法，请走**功能/平衡建议**入口，把理由和影响写清楚。
 :::
 
-## 提交前的五项检查
+## 发出来之前先做四件小事
 
-1. **更新版本**：尽量在最新《净化协议》测试版本复现。版本过旧的问题可能已经修复。
-2. **搜索重复**：分别搜索关键词、报错文本、物品名和机制名；找到相同 Issue 时补充信息，不要重开。
-3. **缩小 MOD 范围**：在备份存档后，确认问题是否由第三方 MOD 引起。能在只启用核心内容的世界复现最有价值。
-4. **准备最小复现**：把存档停在“加载后按几步就出现问题”的状态，删除无关步骤。
-5. **保护隐私**：上传前检查日志、路径、截图和存档文件名，不要包含令牌、密码或不愿公开的个人信息。
+1. **看一眼是不是老版本早修过了**：实验版更新很勤，先核对你手头的发布包日期；如果是半个月前的老包，尽量在最新实验版试一下还在不在。
+2. **搜一下有没有人报过一模一样的**：在社区在线 Bug 表或 GitHub Issues 搜一下报错关键词或物品名；已经有人报过的，直接在原条目下面补你的存档或复现细节，不用重复开单。
+3. **排除外部 MOD 干扰**：如果你装了自己改的脚本或外部 MOD，先开个只勾内置内容的干净档试一下，确认到底是本体问题还是某个外部 MOD 的问题。
+4. **把存档停在“再走两步就出事”的位置**：别交一个需要开发者先跑二十分钟图、睡三天觉才触发的大存档。
 
-## Bug：按模板逐项准备
+## 报 Bug 必填的六项内容
 
-《净化协议》当前 Bug 模板位于仓库的 [`.github/ISSUE_TEMPLATE/bug_report.yml`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/ISSUE_TEMPLATE/bug_report.yml)。以下字段都应具体填写。
+主仓库模板在 [`.github/ISSUE_TEMPLATE/bug_report.yml`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/ISSUE_TEMPLATE/bug_report.yml)，不管提 GitHub 还是在群里报，都把这六样写明白：
 
-### 1. 标题
-
-标题写“对象 + 错误行为 + 触发条件”，不要只写“有 Bug”“救命”或整段报错。
+### 1. 一句话标题（写清“干什么时出了什么错”）
 
 ```text
-好：装填 5.56 弹匣后切换射击模式会崩溃
-差：枪坏了
+好：给 M4A1 装上 STANAG 弹匣后按 F 切换射击模式必闪退
+差：枪有 Bug / 游戏老是崩
 ```
 
-### 2. 问题描述
+### 2. 实际发生了什么 vs 正常应该怎样
 
-先用一两句话说明实际发生了什么，再说明影响。不要把原因猜测当作事实；如果你有定位线索，把它放在补充说明。
+一两句话写清你看到的异常现象，别把自己的猜测当成既定事实：
 
 ```text
-实际：角色给 M4A1 装入 STANAG 弹匣后，按 F 切换射击模式，游戏立即退出。
-影响：该存档中稳定复现，无法继续使用这把武器。
+实际表现：角色给 M4A1 装入满弹 STANAG 弹匣后，按 F 选“切换射击模式”，窗口直接闪退并生成 crash.log。
+预期表现：正常切到全自动模式，不闪退（空枪没插弹匣时按 F 切换是正常的）。
 ```
 
-### 3. 导出存档
+### 3. 一步步复现操作（1 → 2 → 3）
 
-按当前模板提示，在游戏中打开 `ESC` 菜单，按 `d` 导出用于 GitHub 问题反馈的存档压缩包。理想的存档应满足：
-
-- 加载后已经位于问题发生地点；
-- 所需物品、角色状态和时间条件已经准备好；
-- 只需执行复现步骤，不需要先走很远或等待很多天；
-- 压缩包保持原样上传，不只截取单个存档文件。
-
-如果问题与存档无关或无需存档即可稳定复现，填写 `N/A`，同时把复现步骤写得更完整。
-
-### 4. 复现步骤
-
-每一步只写一个动作，并从可重复的初始状态开始：
+每一步只写一个动作，注明是“5 次里必出 5 次”还是“偶尔出”：
 
 ```text
-1. 使用附件中的存档进入角色。
-2. 打开物品栏，给 M4A1 装入 STANAG 弹匣。
-3. 退出物品栏并按 F。
-4. 选择“切换射击模式”。
-5. 游戏退出并生成 crash.log。
+1. 载入附件压缩包里的测试存档。
+2. 按 i 打开背包，检查手里的 M4A1 并装入背包里的 STANAG 弹匣。
+3. 退回主画面按 F，点选“切换射击模式”。
+4. 游戏立刻退出，100% 复现。
 ```
 
-同时注明复现频率，例如“5/5 次”“只在雨天出现”“首次加载正常，第二次加载出现”。
+### 4. 导出最小复现存档
 
-### 5. 期望行为
+在游戏里按 `ESC` 打开菜单，按 `d` 就能一键导出专供报 Bug 用的最小存档压缩包。原样上传这个 `.zip` 就行，别只单拎里面某一个零散文件出来（如果不用读档、在主菜单新建世界必崩，存档栏填 `无需存档` 并写清建档选项）。
 
-写出可以验证的结果，并说明依据：
+### 5. 具体版本号、系统与已开 MOD
 
-```text
-期望：武器切换到连发模式，游戏继续运行。相同武器在未装弹匣时可以正常切换。
-```
+别只写“最新版”三个字——过两天别人看的时候早不知道你说的是哪一版了：
 
-### 6. 版本与配置
+- 操作系统（如 `Windows 11 x64`、`Android 14`、`Ubuntu 24.04`）；
+- 游戏主菜单左下角显示的**完整版本号 / 发包日期 / Git commit**；
+- 这局世界勾选了哪些内置或社区 MOD。
 
-照模板完整提供：
+### 6. 报错日志与截图
 
-- 操作系统与版本；
-- 《净化协议》游戏版本或完整 Git 提交；
-- SDL3 图形版或 `ccb_headless` 无头模式；
-- 游戏语言；
-- 已加载 MOD 的完整列表。
+- 闪退崩溃：把游戏目录 `config/crash.log` 和 `config/debug.log` 作为文件附件传上来（别把几千行日志直接复制刷屏贴在聊天框里）；
+- 贴图错位、UI 字叠在一起、地形断层：截一张能看清周围环境的完整画面，别只截指头大的一小块弹窗。
 
-不要只写“最新版”。“最新版”会随时间变化，提交哈希或游戏显示的版本字符串才可追溯。
+## 提机制或平衡建议怎么写更容易被采纳
 
-### 7. 日志、截图和补充材料
+功能建议模板在 [`feature_proposal.yml`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/ISSUE_TEMPLATE/feature_proposal.yml)。开发组人手有限，纯许愿一句话“希望能加某某大系统”很难排上日程；下面这种写法最容易被接手：
 
-崩溃问题优先上传 `config/crash.log`、`config/debug.log` 和可复现存档。界面、贴图或地图问题附一张能看到上下文的完整截图；不要只截最后一个弹窗。
+1. **现在哪儿卡手或不合理**：玩家在什么具体场景下碰到了什么麻烦；
+2. **具体打算怎么改**：改成什么规则、数值怎么算、对怪物和玩家分别有什么影响；
+3. **依据是什么**：贴出实际游戏测试数据、代码位置或靠谱的现实参考资料（**注意：别拿豆包、ChatGPT 之类聊天 AI 随口编的回答当论据**）；
+4. **先做哪一小步**：如果想法很大，先拆出一个两三天就能做完验收的第一步，别把十几个互不相干的愿望塞进同一个单子里。
 
-日志很长时作为文件上传，不要把几千行直接粘贴进正文。若你已经二分到某个 MOD、提交或设置，写清测试方法与结果。
-
-## 功能建议：先描述问题，再提出方案
-
-《净化协议》当前建议模板位于 [`feature_proposal.yml`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/ISSUE_TEMPLATE/feature_proposal.yml)，核心不是“列愿望”，而是让社区判断需求、收益和实现范围。
-
-### 必填内容
-
-1. **问题是什么**：谁在什么场景遇到什么限制，现状为何不足。
-2. **希望的方案**：描述玩家能观察到的行为，不必先写成具体代码。
-3. **替代方案**：说明临时绕过方式、较小范围方案或为什么现有机制不够。
-4. **补充依据**：原型图、现实资料、相似机制、数值样例或概念验证。
-
-一个可讨论的建议应当具体、可实现并符合《净化协议》方向。大型系统可以先写最小可交付阶段，不要把多个互不依赖的愿望塞进一个 Issue。
-
-## 提交之后
-
-- 关注 GitHub 通知，维护者询问信息时直接补充到原 Issue。
-- 收到“无法复现”时，重新在最新版本验证并补充最小存档，不要只回复“我这里就是有”。
-- 找到重复 Issue 时，把新证据补到原 Issue，并允许维护者关闭重复项。
-- 准备自己实现时留言说明范围，再按[PR 教程](./pull-requests)建立独立分支。
-- 行为或范围发生变化时编辑首帖，让后来者不用翻完整讨论才能理解结论。
-
-Issue 的类型、状态、技术栈和模块标签见[标签与分流规则](./labels)。
-
-## 维护依据
-
-本页按《净化协议》当前仓库的 [`ISSUES.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/ISSUES.md)、[`LABELS.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/LABELS.md)、[Issue 模板](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/tree/master/.github/ISSUE_TEMPLATE)与 [CCB-Docs：第一次贡献 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/getting-started/first-contribution/) 编写。字段发生冲突时，以 GitHub 新建 Issue 页面实际显示的模板为准。
+Issue 提交后维护者怎么打标签分流，见 [标签与分流规则](./labels)。

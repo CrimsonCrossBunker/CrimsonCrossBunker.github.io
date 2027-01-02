@@ -1,0 +1,344 @@
+.feedWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  padding-bottom: 3rem;
+}
+
+.pageHead {
+  padding-bottom: 1.35rem;
+  border-bottom: 1px solid var(--ccb-line);
+}
+
+.pageTitle {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.3rem);
+}
+
+.pageDesc {
+  margin: 0;
+  color: var(--ccb-muted);
+  font-size: 0.95rem;
+  line-height: 1.72;
+}
+
+/* ==================== INDEPENDENT ROADMAP BLOCK ==================== */
+.roadmapBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.blockHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.roadmapTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--ccb-radius-sm);
+  border: 1px solid var(--ccb-line-strong);
+  background: rgba(110, 231, 191, 0.14);
+  color: var(--ccb-cyan);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.blockHint {
+  font-size: 0.82rem;
+  color: var(--ccb-muted);
+}
+
+.roadmapCard {
+  padding: 1.35rem 1.5rem;
+  border: 1px solid var(--ccb-line-strong);
+  border-left: 4px solid var(--ccb-cyan);
+  border-radius: var(--ccb-radius);
+  background: rgba(110, 231, 191, 0.05);
+}
+
+.roadmapCardTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+
+.roadmapTitle {
+  margin: 0;
+  font-size: 1.28rem;
+  line-height: 1.38;
+}
+
+.roadmapTitle a {
+  color: var(--ccb-text);
+  text-decoration: none;
+}
+
+.roadmapTitle a:hover {
+  color: var(--ccb-cyan);
+}
+
+.dateMeta {
+  font-size: 0.82rem;
+  color: var(--ccb-muted);
+  white-space: nowrap;
+}
+
+.roadmapSummary {
+  margin: 0 0 1rem;
+  color: var(--ccb-muted);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.roadmapActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+/* ==================== MONTH WRAPPERS ==================== */
+.monthsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.monthsToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.monthsHeading {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.toggleBtn {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--ccb-line-strong);
+  border-radius: var(--ccb-radius-sm);
+  background: var(--ccb-bg-soft);
+  color: var(--ccb-cyan);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggleBtn:hover {
+  background: rgba(110, 231, 191, 0.12);
+}
+
+.monthList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.monthBox {
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius);
+  background: var(--ccb-bg-raised);
+  overflow: hidden;
+}
+
+.monthBox[open] {
+  border-color: var(--ccb-line-strong);
+}
+
+.monthSummary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.95rem 1.25rem;
+  background: rgba(110, 231, 191, 0.04);
+  cursor: pointer;
+  user-select: none;
+}
+
+.monthSummary::-webkit-details-marker {
+  display: none;
+}
+
+.monthTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.monthCaret {
+  display: inline-block;
+  color: var(--ccb-cyan);
+  font-size: 0.9rem;
+  transition: transform 0.15s ease;
+}
+
+.monthBox[open] .monthCaret {
+  transform: rotate(90deg);
+}
+
+.monthName {
+  font-size: 1.08rem;
+  font-weight: 750;
+  color: var(--ccb-text);
+}
+
+.monthCountBadge {
+  padding: 0.14rem 0.52rem;
+  border-radius: var(--ccb-radius-sm);
+  border: 1px solid var(--ccb-line);
+  background: var(--ccb-bg-soft);
+  color: var(--ccb-muted);
+  font-size: 0.76rem;
+}
+
+.monthStats {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.82rem;
+  color: var(--ccb-cyan);
+  font-weight: 600;
+}
+
+.monthBody {
+  padding: 1rem 1.25rem 1.2rem;
+  border-top: 1px solid var(--ccb-line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* ==================== MONTHLY & WEEKLY CARDS INSIDE MONTH ==================== */
+.postCard {
+  padding: 0.88rem 1.05rem;
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius-sm);
+  background: var(--ccb-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.monthlyCard {
+  border-color: var(--ccb-line-strong);
+  border-left: 3px solid var(--ccb-amber);
+  background: rgba(245, 185, 95, 0.04);
+}
+
+.weeklyList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.postHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.postTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.badgeMonthly {
+  flex-shrink: 0;
+  padding: 0.12rem 0.48rem;
+  border-radius: var(--ccb-radius-sm);
+  border: 1px solid rgba(245, 185, 95, 0.45);
+  background: rgba(245, 185, 95, 0.14);
+  color: var(--ccb-amber);
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.badgeWeekly {
+  flex-shrink: 0;
+  padding: 0.12rem 0.48rem;
+  border-radius: var(--ccb-radius-sm);
+  border: 1px solid var(--ccb-line);
+  background: var(--ccb-bg-soft);
+  color: var(--ccb-cyan);
+  font-size: 0.73rem;
+  font-weight: 650;
+}
+
+.postTitle {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+
+.postTitle a {
+  color: var(--ccb-text);
+  text-decoration: none;
+}
+
+.postTitle a:hover {
+  color: var(--ccb-cyan);
+  text-decoration: underline;
+}
+
+.postMetrics {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.78rem;
+  color: var(--ccb-muted);
+  white-space: nowrap;
+}
+
+.contribStrip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.contribChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.45rem 0.12rem 0.16rem;
+  border-radius: 999px;
+  border: 1px solid var(--ccb-line);
+  background: var(--ccb-bg-raised);
+  font-size: 0.75rem;
+  color: var(--ccb-muted);
+  line-height: 1.2;
+}
+
+.contribChip img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: block;
+}
+
+.contribMore {
+  font-size: 0.75rem;
+  color: var(--ccb-muted);
+  padding: 0 0.25rem;
+}

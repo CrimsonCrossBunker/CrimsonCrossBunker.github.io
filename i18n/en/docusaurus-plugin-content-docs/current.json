@@ -22,9 +22,5 @@
   "sidebar.contributeSidebar.category.贡献指南": {
     "message": "Contribution guide",
     "description": "The label for category '贡献指南' in sidebar 'contributeSidebar'"
-  },
-  "sidebar.roadmapSidebar.category.开发路线": {
-    "message": "Roadmap",
-    "description": "The label for category '开发路线' in sidebar 'roadmapSidebar'"
   }
 }

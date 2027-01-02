@@ -46,9 +46,13 @@ test('识别结构被压平后仍带有 merge 标题的提交', () => {
   assert.equal(isMergeCommitSubject('Fix merge conflict handling'), false);
 });
 
+const ARCHIVE_DIR = fs.existsSync(path.join(__dirname, '..', 'blog-archive', '2026-07-14-activity.md'))
+  ? path.join(__dirname, '..', 'blog-archive')
+  : path.join(__dirname, '..', 'blog');
+
 test('7 月 14 日贡献者均有头像链接且没有重复身份', () => {
   const post = fs.readFileSync(
-    path.join(__dirname, '..', 'blog', '2026-07-14-activity.md'),
+    path.join(ARCHIVE_DIR, '2026-07-14-activity.md'),
     'utf8',
   );
   assert.doesNotMatch(post, /<span class="contributor-badge"/);
@@ -59,9 +63,9 @@ test('7 月 14 日贡献者均有头像链接且没有重复身份', () => {
   }
 });
 
-test('所有自动开发动态的贡献者都有 GitHub 头像链接', () => {
+test('所有当前动态博客的贡献者都有 GitHub 头像链接', () => {
   const blogDir = path.join(__dirname, '..', 'blog');
-  for (const filename of fs.readdirSync(blogDir).filter((name) => /-activity\.md$/.test(name))) {
+  for (const filename of fs.readdirSync(blogDir).filter((name) => /\.md$/.test(name))) {
     const post = fs.readFileSync(path.join(blogDir, filename), 'utf8');
     assert.doesNotMatch(post, /<span class="contributor-badge"/, filename);
   }

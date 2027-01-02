@@ -1,0 +1,14 @@
+{
+  "title": {
+    "message": "Archived Daily Activity Logs (2026.06 – 2026.12)",
+    "description": "The title for the archived blog used in SEO"
+  },
+  "description": {
+    "message": "Historical daily automated commit and PR logs for Cataclysm: Cleanwater Bomb",
+    "description": "The description for the archived blog used in SEO"
+  },
+  "sidebar.title": {
+    "message": "Archived daily logs",
+    "description": "The label for the left sidebar"
+  }
+}

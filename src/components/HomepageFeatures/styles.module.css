@@ -1,14 +1,133 @@
-.paths { padding: 7rem 0; }
-.head { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2.5rem; }
-.head span { color: var(--ccb-cyan); font-size: .72rem; letter-spacing: .18em; }
-.head h2 { margin: .55rem 0 0; font-size: clamp(2.2rem, 4vw, 3.4rem); }
-.head > p { max-width: 440px; margin: 0; color: var(--ccb-muted); }
-.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
-.card { grid-column: span 2; min-height: 310px; display: flex; flex-direction: column; padding: 1.5rem; color: inherit; text-decoration: none; border: 1px solid var(--ccb-line); border-radius: var(--ccb-radius); background: linear-gradient(145deg, rgba(21,34,31,.92), rgba(12,21,19,.92)); transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
-.card:hover { color: inherit; text-decoration: none; transform: translateY(-5px); border-color: var(--ccb-line-strong); box-shadow: var(--ccb-shadow); }
-.cardTop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3.3rem; font: .75rem var(--ccb-font-code); }
-.cardTop span { color: var(--ccb-cyan); }.cardTop i { color: var(--ccb-muted); font-style: normal; letter-spacing: .12em; }
-.card h3 { margin: 0 0 .75rem; font-size: 1.65rem; }.card > p { max-width: 440px; color: var(--ccb-muted); line-height: 1.75; }
-.cardFoot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 1rem; border-top: 1px dashed var(--ccb-line); }.cardFoot small { color: #81968d; }.cardFoot b { color: var(--ccb-cyan); font-size: 1.25rem; transition: transform 160ms ease; }.card:hover .cardFoot b { transform: translate(3px,-3px); }
-@media (max-width: 996px) { .grid { grid-template-columns: repeat(2, 1fr); }.card { grid-column: span 1; }.head { align-items: flex-start; flex-direction: column; } }
-@media (max-width: 600px) { .paths { padding: 4.5rem 0; }.grid { grid-template-columns: 1fr; }.card { grid-column: span 1; min-height: 250px; }.cardTop { margin-bottom: 2rem; } }
+.paths {
+  padding: 5rem 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 2.2rem;
+}
+
+.head span {
+  color: var(--ccb-cyan);
+  font: 600 0.75rem/1.4 var(--ccb-font-code);
+  letter-spacing: 0.14em;
+}
+
+.head h2 {
+  margin: 0.45rem 0 0;
+  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+}
+
+.head > p {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--ccb-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.card {
+  min-block-size: 13.5rem;
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius);
+  background: var(--ccb-panel);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.card:hover {
+  color: inherit;
+  text-decoration: none;
+  transform: translateY(-3px);
+  border-color: var(--ccb-line-strong);
+  box-shadow: var(--ccb-shadow);
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+  font: 600 0.75rem/1.3 var(--ccb-font-code);
+}
+
+.cardTop span {
+  padding: 0.18rem 0.5rem;
+  border-radius: var(--ccb-radius-sm);
+  border: 1px solid var(--ccb-line);
+  background: var(--ccb-bg-soft);
+  color: var(--ccb-cyan);
+}
+
+.cardTop i {
+  color: var(--ccb-muted);
+  font-style: normal;
+  letter-spacing: 0.1em;
+}
+
+.card h3 {
+  margin: 0 0 0.55rem;
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.card > p {
+  margin: 0 0 1rem;
+  color: var(--ccb-muted);
+  font-size: 0.92rem;
+  line-height: 1.68;
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--ccb-line);
+}
+
+.cardFoot small {
+  color: var(--ccb-muted);
+  font-size: 0.8rem;
+}
+
+.cardFoot b {
+  color: var(--ccb-cyan);
+  font-size: 1.05rem;
+  transition: transform 150ms ease;
+}
+
+.card:hover .cardFoot b {
+  transform: translate(3px, -2px);
+}
+
+@media (max-width: 996px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 600px) {
+  .paths {
+    padding: 3.5rem 0;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

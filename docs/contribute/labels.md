@@ -1,71 +1,52 @@
 ---
 sidebar_position: 4
 title: 标签与分流规则
-description: 《大灾变：净化协议》Issue 与 PR 的类型、状态、技术栈、模块标签，以及自动分类和维护规则。
+description: 《大灾变：净化协议》主仓库 Issue 与 PR 的标签分类、Summary 自动打标规则与常用评论指令。
 ---
 
-# Issue 与 PR 标签规则
+# 标签与分流规则
 
-:::info[标签的目的]
-标签不是给贡献者“打分”，而是回答四个问题：**这是什么、现在到哪一步、影响哪里、需要什么能力**。
-:::
+主仓库里的标签用来帮开发者一眼筛出**“这是 Bug 还是建议、现在有没有人复现、动了哪门语言、归哪个模块管”**。
 
-Issue 提交者通常不需要自己添加标签。先把模板填写完整，维护者和自动化会按下面的规则分流。PR 作者最重要的分类动作，是正确填写 `#### Summary` 并保持改动范围单一。
+普通玩家提 Issue 时不用自己纠结选什么标签，按模板把复现信息填全就行；提 PR 的作者只需要把模板第一栏 `#### Summary` 的分类词填准，机器人就会顺着正文和修改的文件路径自动把标签挂上。
 
-## 四个维度
+## 标签分哪四类
 
-| 维度 | 回答的问题 | 例子 |
+| 分类 | 用来标清什么 | 常见标签举例 |
 |---|---|---|
-| 类型 | 这是 Bug、功能、文档还是翻译？ | `bug`、`<Enhancement / Feature>`、`<Documentation>`、`Translation` |
-| 状态 | 是否确认、重复、无效或需要帮助？ | `duplicate`、`invalid`、`stale`、`help wanted` |
-| 技术栈 | 修改主要使用什么格式或语言？ | `[C++]`、`[Lua]`、`[JSON]`、`[Markdown]`、`[Python]` |
-| 模块 | 影响游戏的哪个系统？ | `Map / Mapgen`、`Vehicles`、`NPC / Factions`、`Mods` |
+| **类型** | 这单是修 Bug、加新功能、改文档还是弄翻译 | `bug`、`<Bugfix>`、`<Enhancement / Feature>`、`<Documentation>`、`Translation` |
+| **跟进状态** | 有没有确认复现、是不是重复单、缺不缺人手接活 | `duplicate`、`invalid`、`wontfix`、`stale`、`good first issue`、`help wanted` |
+| **技术栈** | 这次改动主要碰了哪种代码或数据文件 | `[C++]`、`[Lua]`、`[JSON]`、`[Markdown]`、`[Python]` |
+| **所属游戏模块** | 影响游戏里的哪块玩法系统 | `Map / Mapgen`、`Vehicles`、`NPC / Factions`、`Items: Ammo / Guns`、`Mods` |
 
-一个 Issue 或 PR 可以同时拥有多个维度的标签。例如，一个车辆 JSON Bug 修复可以同时属于 `<Bugfix>`、`[JSON]` 和 `Vehicles`。
+同一张单子通常会同时挂好几个标签——比如修了一个载具部件的数据报错，会同时挂上 `<Bugfix>`、`[JSON]` 和 `Vehicles`。
 
-## Issue 分流
+## Issue 怎么排优先级与分流
 
-### 第一步：Bug 还是建议
+维护者拿到新 Issue 后，按主仓库 [`ISSUES.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/ISSUES.md) 和 [`LABELS.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/LABELS.md) 的轻重缓急处理（和 [社区在线 Bug 表](/team#bug-table) 的 `P0–P3` 对应）：
 
-- **Bug**：程序没有按当前设计工作，包括崩溃、数据丢失、明显逻辑错误和受支持操作失败。
-- **功能建议**：希望改变当前设计、增加内容或提供新的交互方式。
-- **问题咨询**：需要解释或更多信息，但尚未证明是代码缺陷；可使用 `question`，一般使用问题优先去社区。
-- **文档问题**：规则或教程错误，可使用 `documentation`；网站问题优先进入网站仓库。
+1. **最优先（P0）**：直接闪退崩溃、坏档、读档卡死；
+2. **高优先（P1）**：因为 Bug 导致角色莫名暴毙、贵重物品凭空消失，或核心玩法彻底没法用；
+3. **常规修复（P2）**：数值差出数量级、界面操作明显别扭、日常可见内容缺贴图；
+4. **低优先与建议（P3）**：文本错漏、细节小偏差，以及具体可行的功能/平衡建议（顺手改两行就能修好的错字不用挂长线 Issue，直接提个小 PR 最快）。
 
-### 第二步：判断有效性和影响
+### 常见状态标签是什么意思
 
-Bug 至少要有可复现步骤、实际结果、期望结果和版本信息。分流优先级遵循《净化协议》主仓库的 [`ISSUES.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/ISSUES.md) 与 [`LABELS.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/LABELS.md)：
-
-1. 崩溃；
-2. 存档或地图数据丢失；
-3. 因 Bug 导致角色死亡或物品丢失；
-4. 严重不一致或数量级错误；
-5. 明显妨碍操作的 UX 问题；
-6. 小型不一致、数值差异和错字。
-
-功能建议不按 Bug 优先级排序，而检查它是否**具体、可实现、与《净化协议》方向相关**。小到直接修改更省事的内容，不长期占用 Issue，直接提交 PR。
-
-### 当前通用状态标签
-
-| 标签 | 何时使用 | 后续动作 |
+| 标签名 | 什么时候会挂这个标 | 接下来怎么处理 |
 |---|---|---|
-| `duplicate` | 已有相同 Issue 或 PR | 链接原讨论，把新证据合并过去 |
-| `invalid` | 不成立、信息证明不是项目问题或不符合入口 | 说明原因，必要时引导到正确渠道 |
-| `wontfix` | 问题成立，但项目决定不实现 | 记录设计或维护原因 |
-| `stale` | 长期没有新信息或活动 | 有新证据时可恢复讨论 |
-| `good first issue` | 边界清楚、风险较低、适合首次贡献 | 应提供文件或验收线索 |
-| `help wanted` | 已确认且希望社区协助 | 说明需要的技能和完成标准 |
-| `question` | 仍需信息或属于咨询 | 补充证据后重新分类 |
+| `duplicate` | 之前已经有人报过同一个问题或提过同一个 PR | 贴上原单链接，把新存档或补充线索并过去，关闭重复单 |
+| `invalid` | 查明不是游戏本体问题（比如改坏了第三方包）、或发错了仓库 | 写明原因并指路去对应仓库 |
+| `wontfix` | 现象确实存在，但和本分支设计方向冲突、决定不做修改 | 留言交代清楚不改的原因，省得后面的人反复再提 |
+| `stale` | 缺关键复现信息、追问后长期没人回 | 后续如果有人补上了能复现的新存档或日志，随时重开 |
+| `good first issue` | 改动范围小、位置明确、不容易炸别处，适合新人练手第一单 | 维护者一般会顺手标出大概看哪几个文件 |
+| `help wanted` | 问题已经确认复现，欢迎有空的社区开发者认领去修 | 认领前在底下留个言说一声自己在修，免得两个人撞车 |
+| `question` | 更像玩法疑问或信息还没问清 | 弄清是真代码缺陷后再转成 `bug` |
 
-:::note[迁移后的标签一致性]
-仓库的 Bug 模板和评论命令配置仍包含 `(S1 - Need confirmation)`、`(S2 - Confirmed)` 等阶段名，而迁移后 GitHub 当前可选标签未必全部包含这些名称。若自动标签没有出现，维护者应按实际标签和本页语义人工分流，不要求报告者删除或重建 Issue。
-:::
+## PR 里的 `Summary` 怎么自动触发标签
 
-## PR 的 Summary 自动分类
+主仓库的 [`.github/labeler.yml`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/labeler.yml) 会自动读 PR 描述里的 `#### Summary` 第一行分类词：
 
-`.github/labeler.yml` 会读取 PR 正文和文件路径。当前 `Summary` 到标签的直接映射如下：
-
-| Summary 分类 | 自动标签 |
+| 你在 `Summary` 写的分类词 | 机器人自动挂上的标签 |
 |---|---|
 | `Features` | `<Enhancement / Feature>` |
 | `Interface` | `Info / User Interface` |
@@ -77,75 +58,39 @@ Bug 至少要有可复现步骤、实际结果、期望结果和版本信息。�
 | `Build` | `Code: Build` |
 | `I18N` | `Translation` |
 
-`Content` 和 `None` 当前没有仅凭 Summary 添加的直接标签；它们仍可能按文件路径获得模块、`[JSON]`、`<Documentation>` 等标签。正文中出现有效英文关闭关键词和 Issue 编号时，也可能自动添加 `<Bugfix>`。
+注：`Content` 和 `None` 不单独按 `Summary` 加标，但机器人照样会根据你改了哪些文件路径自动补上模块标和技术标；正文里写了 `Fixes #编号` 也会自动挂上 `<Bugfix>`。**填 `Summary` 时按你改动对玩家的真实性质选，别为了凑某个标签故意填错分类。**
 
-:::warning[不要为“触发标签”修改分类]
-`Summary` 应描述更新日志类别，不是为了凑标签。分类正确但自动标签缺失时，由维护者修正自动化或手动加标签。
-:::
+## 按修改文件路径自动挂上的技术栈标签
 
-## 按文件自动添加的技术标签
-
-| 触发文件 | 标签 |
+| 你改动的文件路径 | 自动挂上的标签 |
 |---|---|
 | `*.cpp`、`*.h` | `[C++]` |
 | `*.lua`、`**/lua/**` | `[Lua]` |
 | `*.json` | `[JSON]` |
-| `*.md` | `[Markdown]`、通常还有 `<Documentation>` |
+| `*.md` | `[Markdown]`（一般还会加 `<Documentation>`） |
 | `*.py` | `[Python]` |
 | `tests/**`、`data/mods/TEST_DATA/**` | `Code: Tests` |
 | `.github/**`、`utilities/**`、`tools/**` | `Code: Tooling` |
-| `build-data/**`、`build-scripts/**`、CMake 文件 | `Code: Build` |
-| `lang/**` 或翻译相关路径 | `Translation` |
+| `build-data/**`、`build-scripts/**`、CMake 构建文件 | `Code: Build` |
+| `lang/**` 或本地化相关文件 | `Translation` |
 | `gfx/**`、`sound/**` | `SDL: Tiles / Sound` |
-| 非测试、非核心的 `data/mods/**` | `Mods` |
+| `data/mods/**` 下除测试与核心包外的内置模组 | `Mods`（部分大型内置模组还会挂专属子标，如 `Mods: Magiclysm`） |
 
-## 模块标签
+## 维护者常用的评论快捷指令
 
-维护者根据 Issue 内容添加模块标签；PR 多数由文件路径自动获得。当前主要分组包括：
+有权限的维护者可以在 Issue 或 PR 评论区单独发一行斜杠命令让机器人改状态：
 
-- **角色与世界**：`Character / World Generation`、`Scenarios`、`Spawn`、`Lore`；
-- **地图与环境**：`Map / Mapgen`、`Fields / Furniture / Terrain / Traps`、`Mechanics: Weather`；
-- **角色系统**：`Mutations / Traits / Professions/ Hobbies`、`Limbs`、`Bionics`；
-- **战斗与物品**：`Melee`、`Martial Arts`、`Items: Ammo / Guns`、`Items: Armor / Clothing`、`Items: Containers` 等；
-- **内容系统**：`Monsters`、`NPC / Factions`、`Missions`、`Vehicles`、`Crafting / Construction / Recipes`；
-- **引擎与界面**：`Info / User Interface`、`Code: Performance`、`Code: Build`、`ImGui`；
-- **MOD**：通用 `Mods`，以及 `Mods: Magiclysm`、`Mods: Path of Immortals` 等内置 MOD 专属标签。
-
-完整且会随仓库变化的路径匹配表，以 [`.github/labeler.yml`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/labeler.yml) 为准。
-
-## 评论命令
-
-仓库当前配置识别以下评论命令：
-
-| 命令 | 预期用途 |
+| 评论指令 | 作用 |
 |---|---|
-| `/confirm` | 把 Bug 标记为已确认并移除 stale |
-| `/duplicate` | 标记重复 |
-| `/invalid` | 标记无效 |
-| `/good-first-issue` | 标记适合首次贡献 |
-| `/help-wanted` | 请求社区协助 |
-| PR 中的 `/retry` 或 `/rerun` | 重跑失败的 GitHub Actions 作业 |
+| `/confirm` | 标记该 Bug 已确认复现，同时摘掉 `stale` |
+| `/duplicate` | 标为重复单 |
+| `/invalid` | 标为无效单 |
+| `/good-first-issue` | 挂上适合新人练手标签 |
+| `/help-wanted` | 挂上征集社区协助标签 |
+| `/retry` 或 `/rerun`（仅限 PR） | 让偶发网络抖动失败的 GitHub Actions 重新跑一遍 |
 
-这些命令会改变 Issue、PR 或 Actions 状态，应由维护者或确认有权限的协作者使用。执行后必须检查实际标签和工作流结果；命令文字不是审查结论的替代品。
-
-## 新建或修改标签的规则
-
-维护者准备新增标签时，应同时回答：
-
-1. 它属于类型、状态、技术栈还是模块？
-2. 现有标签为什么不能表达同一含义？
-3. 谁负责添加和移除？
-4. 是否需要在 `.github/labeler.yml`、Issue 模板或评论命令中自动化？
-5. 名称、大小写和说明是否与实际 GitHub 标签完全一致？
-6. 旧标签如何迁移，开放 Issue 是否需要批量更新？
-
-避免创建只服务单个临时任务、与现有标签重叠或没有维护规则的标签。自动化引用的标签必须先在仓库中存在。
-
-## 维护依据
-
-- [Issue 规范 (`ISSUES.md`)](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/ISSUES.md)
-- [标签说明 (`LABELS.md`)](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/LABELS.md)
-- [Issue 模板](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/tree/master/.github/ISSUE_TEMPLATE)
-- [PR 标签匹配](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/labeler.yml)
-- [评论命令关键词](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/comment-commands.yml)
-- [评论命令工作流](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/workflows/comment-commands.yml)
+完整的自动匹配规则与配置文件都在主仓库里公开，改动时直接查原文件：
+- [Issue 分流说明 (`ISSUES.md`) ↗](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/ISSUES.md)
+- [标签字典 (`LABELS.md`) ↗](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/LABELS.md)
+- [PR 路径与标签映射 (`.github/labeler.yml`) ↗](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/labeler.yml)
+- [评论指令配置 (`.github/comment-commands.yml`) ↗](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/comment-commands.yml)

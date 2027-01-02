@@ -71,20 +71,6 @@ const sidebars = {
         'contribute/code',
         'contribute/tileset',
         'contribute/translation',
-        'contribute/organization',
-      ],
-    },
-  ],
-
-  // 开发路线侧栏
-  roadmapSidebar: [
-    {
-      type: 'category',
-      label: '开发路线',
-      collapsed: false,
-      items: [
-        'roadmap/vision',
-        'roadmap/status',
       ],
     },
   ],

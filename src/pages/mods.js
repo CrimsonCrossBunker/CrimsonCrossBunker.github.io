@@ -5,13 +5,13 @@ import Heading from '@theme/Heading';
 import styles from './mods.module.css';
 const COPY = {
   'zh-Hans': {
-    title: '《净化协议》MOD 中心', description: '查找、安装、制作和登记《大灾变：净化协议》MOD。', eyebrow: 'MOD ECOSYSTEM / MOD 中心',
-    heading: '玩家和作者，从这里开始', intro: 'Catapult 读取同一份 MOD 目录，玩家按《净化协议》维护或民间维护查找并安装；作者可以在网页填写申请，也可以提交 PR。审核与特殊问题由维护者人工处理。',
+    title: '《净化协议》MOD 中心', description: '查找、安装、制作和登记《大灾变：净化协议》MOD。', eyebrow: '社区 MOD 中心',
+    heading: '玩家和作者，从这里开始', intro: 'Catapult 读取同一份 MOD 目录，玩家按《净化协议》维护或社区维护查找并安装；作者可以在网页填写申请，也可以提交 PR。审核与特殊问题由维护者人工处理。',
     install: '下载 Catapult', browse: '浏览 MOD 目录',
-    player: '我是玩家', playerSteps: ['下载 Catapult v1.2.1-ccb 或更新版本，在“实验版 / 候选版”中选择 2026-09-07-2111。', '打开 MOD 标签，按《净化协议》维护或民间维护筛选。查看适配信息后安装「猴王传承」0.4.1。四个旧示例已从公开目录下架。', '在游戏里创建新世界并启用选中的 MOD；安装不等于启用。按目录中的“怎么玩”选择「花果山行者」职业或六项变异，先用测试存档。'],
+    player: '我是玩家', playerSteps: ['下载 Catapult v1.2.1-ccb 或更新版本，在“实验版 / 候选版”中选择 2026-09-07-2111。', '打开 MOD 标签，按《净化协议》维护或社区维护筛选。查看适配信息后安装「猴王传承」0.4.1。四个旧示例已从公开目录下架。', '在游戏里创建新世界并启用选中的 MOD；安装不等于启用。按目录中的“怎么玩”选择「花果山行者」职业或六项变异，先用测试存档。'],
     author: '我是 MOD 作者', authorSteps: ['使用 Lua Platform v1（main.lua + 可选 mod.lua）同时编写内容（ccb.content）与行为逻辑（ccb.runtime / ccb.services）；静态 JSON 仅保留用于遗留兼容。', '在自己的仓库发布单个 MOD 的固定版本 ZIP，或申请由 CCB-MOD 维护源码。', '打开申请收录页面，填写信息并生成 GitHub 申请草稿；补充测试记录后提交，等待人工审核。熟悉 Git 的作者也可以直接提交 PR。'],
-    docs: 'Lua Platform v1 文档', register: '登记民间 MOD', maintained: '《净化协议》维护', maintainedText: '源码在 CCB-MOD 仓库，由核心成员或指定维护者修复和适配。',
-    community: '民间维护', communityText: '源码在作者仓库，《净化协议》目录只展示登记信息与验证结果，不接管维护。',
+    docs: 'Lua Platform v1 文档', register: '登记社区 MOD', maintained: '《净化协议》维护', maintainedText: '源码在 CCB-MOD 仓库，由核心成员或指定维护者修复和适配。',
+    community: '社区维护', communityText: '源码在作者仓库，《净化协议》目录只展示登记信息与验证结果，不接管维护。',
     status: '首版状态', statusText: '当前收录「猴王传承」0.4.1，作者和维护人均为 g1ytx，要求包含职业/变异引用修复的《大灾变：净化协议》2026-09-07-2111。金刚猿躯新增5%护甲结算前的可抵抗伤害减免（纯粹伤害等除外）。具体测试范围以目录记录为准；游戏内文本为简中，许可证未声明。不要用旧示例的验收记录判断本 MOD。',
   },
   en: {
@@ -55,8 +55,8 @@ export default function Mods() {
           </div>
         </section>
         <section className={styles.paths}>
-          <article><span>PLAYER</span><Heading as="h2">{copy.player}</Heading><Steps items={copy.playerSteps} /></article>
-          <article><span>AUTHOR</span><Heading as="h2">{copy.author}</Heading><Steps items={copy.authorSteps} /><div className={styles.links}><a href={docsUrl}>{copy.docs} ↗</a><a href={registrationUrl}>{copy.register} ↗</a></div></article>
+          <article><span>{i18n.currentLocale === 'zh-Hans' ? '玩家' : 'PLAYER'}</span><Heading as="h2">{copy.player}</Heading><Steps items={copy.playerSteps} /></article>
+          <article><span>{i18n.currentLocale === 'zh-Hans' ? '作者' : 'AUTHOR'}</span><Heading as="h2">{copy.author}</Heading><Steps items={copy.authorSteps} /><div className={styles.links}><a href={docsUrl}>{copy.docs} ↗</a><a href={registrationUrl}>{copy.register} ↗</a></div></article>
         </section>
         <section className={styles.types}>
           <article><b>01</b><div><Heading as="h3">{copy.maintained}</Heading><p>{copy.maintainedText}</p></div></article>

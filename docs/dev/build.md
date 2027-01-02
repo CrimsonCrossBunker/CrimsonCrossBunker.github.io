@@ -1,70 +1,64 @@
 ---
 sidebar_position: 3
 title: 编译游戏
-description: 使用《大灾变：净化协议》唯一权威构建系统 CMake + Ninja + CMakePresets.json 构建图形版、无头仿真与独立测试。
+description: 用 CMake + Ninja + CMakePresets.json 编译《大灾变：净化协议》图形客户端、无头模拟程序与独立测试。
 ---
 
 # 编译游戏
 
-:::info[本课目标]
-**完成标志**：使用 `CMakePresets.json` 成功编译 `cataclysm-tiles`、`ccb_headless`、`ccb_sim` 或 `tests/standalone`
-:::
+本项目统一使用 **`CMake + Ninja + CMakePresets.json`** 编译。老旧的 `Makefile`、手工维护的旧工程文件以及字符终端前端均已停用，所有桌面与移动端图形版统一基于 **SDL3 (>= 3.4.0)** 构建（完整参数说明见 [CCB-Docs：构建总览 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/build/overview/)）。
 
-**`CMake + Ninja + CMakePresets.json` 是《净化协议》唯一的权威构建系统。** 传统 `Makefile`、旧 `.vcxproj` 以及 `CURSES` / `ImTui` 终端前端已处于冻结或退役状态；所有桌面图形版本均统一基于 **SDL3 >= 3.4.0** 构建。
+## 1. 常用编译目标
 
-完整构建说明见：[构建《大灾变：净化协议》（CMake + Ninja + CMakePresets） ↗](https://crimsoncrossbunker.github.io/CCB-Docs/build/overview/) 与 [平台矩阵 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/platforms/matrix/)。
-
-## 1. 核心构建目标
-
-| CMake 目标 | 架构层级 | 用途 |
+| 目标名 | 涉及层级 | 编出来是什么 |
 |---|---|---|
-| `cataclysm-tiles` | L0–L3 | SDL3 + ImGui 桌面图形主程序（包含 `compile_shaders` 编译 `.spv`/`.dxil`/`.msl`） |
-| `ccb_headless` | L0 + L1 + L2 | 无 UI 纯净仿真与 Lua 验证可执行程序（支持 `--seed` / `--turns` / `--verify-only`） |
-| `ccb_sim` | L0 + L1 | 纯模拟静态库（零 SDL3 / ImGui / curses 链接依赖） |
-| `tests/standalone` | Tier 1 | 纯 L0/L1 独立 CTest 测试集（配置加运行 `< 3s`） |
-| `cata_test-tiles` | Tier 3 | Catch2 核心集成测试（支持 `CATA_TEST_SUITE=lua\|focused\|all`） |
+| `cataclysm-tiles` | L0–L3 | SDL3 桌面图形版游戏主程序（含多后端着色器编译） |
+| `ccb_headless` | L0 + L1 + L2 | 不弹窗的无头模拟与 Lua 校验程序（支持 `--seed` / `--turns` / `--verify-only`） |
+| `ccb_sim` | L0 + L1 | 纯模拟内核静态库（完全不链接 SDL3 或界面库） |
+| `tests/standalone` | 第一层测试 | 纯 L0/L1 独立快速测试集（配置加跑完不到 3 秒） |
+| `cata_test-tiles` | 第三层测试 | 核心集成测试程序 |
 
-## 2. 常用 `CMakePresets.json` 预设
+## 2. 查看并选择 `CMakePresets.json` 预设
 
-先从仓库列出当前可用预设：
+在源码根目录可以列出所有现成预设：
 
 ```bash
 cmake --list-presets
 ```
 
-| 平台与场景 | Preset 名称 | 说明 |
+| 系统环境 | 预设名称 | 用途说明 |
 |---|---|---|
-| Linux（SDL3 + 音频 + 测试） | `linux-tiles-sounds-x64` | `Ninja Multi-Config`，`TILES=True SOUND=True CURSES=False TESTS=True` |
-| Linux + vcpkg | `linux-tiles-sounds-x64-vcpkg` | 自动接入 `$VCPKG_ROOT` 与 `msvc-full-features/` 清单 |
-| Windows MSYS2（SDL3 + 音频） | `windows-tiles-sounds-x64` | `Ninja Multi-Config`，静态链接 MinGW64 |
-| Windows MSVC / ClangCL | `windows-tiles-sounds-x64-msvc` / `windows-tiles-sounds-x64-clang-cl` | Visual Studio 2022 / ClangCL + `vcpkg` |
+| Linux（图形 + 音频 + 测试） | `linux-tiles-sounds-x64` | `Ninja Multi-Config`，开启 SDL3 贴图、音效与测试 |
+| Linux（使用 vcpkg 依赖） | `linux-tiles-sounds-x64-vcpkg` | 自动读取 `$VCPKG_ROOT` 依赖清单 |
+| Windows MSYS2 | `windows-tiles-sounds-x64` | MinGW64 + Ninja 构建图形与音频版 |
+| Windows MSVC / ClangCL | `windows-tiles-sounds-x64-msvc` / `windows-tiles-sounds-x64-clang-cl` | Visual Studio 2022 / ClangCL 配合 `vcpkg` |
 
-## 3. Linux 与独立模拟构建示例
+## 3. Linux 编译与独立测试命令示例
 
 ```bash
-# 1. 配置预设（固定 Out-of-Tree 输出至 out/build/<preset>）
+# 1. 生成构建目录（产物固定在 out/build/<预设名>，不污染源码目录）
 cmake --preset linux-tiles-sounds-x64
 
-# 2. 构建 SDL3 图形版与无头仿真可执行程序
+# 2. 编译 SDL3 图形主程序与无头模拟程序
 cmake --build --preset linux-tiles-sounds-x64 --target cataclysm-tiles ccb_headless --parallel
 
-# 3. 单独构建 Tier 1 独立测试（无需 SDL3 或 Lua）
+# 3. 如果只改了底层协议或纯模拟代码，可单独秒级编译第一层独立测试
 cmake -S tests/standalone -B out/standalone -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build out/standalone --parallel 2
 ctest --test-dir out/standalone --output-on-failure
 ```
 
-若仅需纯无头模拟二进制定点验证，可关闭图形前端单独配置：
+如果机器没装图形依赖、只想编无界面模拟内核验逻辑，可以单独关掉图形开关配置：
 
 ```bash
 cmake -B out/build/pure-sim -G Ninja -DTILES=OFF -DCURSES=OFF -DHEADLESS=OFF -DTESTS=OFF
 cmake --build out/build/pure-sim --target ccb_sim ccb_headless --parallel
 ```
 
-## 4. macOS 与 Android
+## 4. macOS 与 Android 构建
 
-- **macOS**：请参阅 [macOS 构建说明（SDL3 + CMake）](./macos-sdl2)，基于 SDL3 依赖栈与 CMake + Ninja 构建；
-- **Android**：进入 `android/` 目录运行仓库自带的 Gradle wrapper（不使用系统全局 Gradle）：
+- **macOS**：按 [macOS 编译说明](./macos-sdl2) 装好 SDL3 依赖栈后用 CMake + Ninja 构建；
+- **Android**：进 `android/` 子目录直接跑仓库自带的 `gradlew`（不要用系统全局装的旧版 Gradle）：
 
 ```bash
 cd android
@@ -72,10 +66,10 @@ cd android
 ./gradlew assembleDebug
 ```
 
-## 5. 构建约束提醒
+## 5. 编译注意事项
 
-- **`CATA_ENABLE_LUA_PLATFORM=ON` 为强制契约**：`src/lua/*.c` 以 C 编译，C++ 侧通过 `src/sol/config.hpp` 衔接，禁止启用 `SOL_USE_CXX_LUA`；
-- **严禁 In-Tree 构建**：始终输出到 `out/` 目录，不污染源码树；
-- **记录真实命令**：在 PR 中记录实际执行的 preset、配置与目标，不拿 Linux 构建结果代替 Windows/macOS/Android 结论。
+- **Lua 平台固定开启**：`CATA_ENABLE_LUA_PLATFORM=ON` 为必开项，`src/lua/*.c` 按标准 C 编译并通过 `src/sol/config.hpp` 衔接，不要开启 `SOL_USE_CXX_LUA`；
+- **构建产物一律放进 `out/`**：不要直接在源码根目录里生成编译中间文件；
+- **如实填写测试平台**：提 PR 时写清你实际在哪个系统、用哪个预设编过，别在 Linux 上编过就填 Windows/Android 已验证。
 
-下一课：[测试与调试](./testing)
+编译跑通后，接着看 [测试与调试](./testing)。

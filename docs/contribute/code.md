@@ -1,45 +1,39 @@
 ---
 sidebar_position: 5
 title: 代码贡献
-description: 沿《大灾变：净化协议》四层架构、CMake 构建与三层测试金字塔完成代码开发与 PR 提交。
+description: 修 C++17 引擎、Lua 绑定、SDL3 渲染、联机同步或 Android 端问题的上手顺序。
 ---
 
 # 代码贡献
 
-:::info[适合你吗？]
-如果你想修复 C++17 引擎、四层架构边界、Native Lua 绑定、CMake 构建、Android 或 CI 问题，请走代码贡献路线。只制作物品、配方、怪物、对话或玩法内容时，优先使用零 C++ 编译的 [Lua Platform v1 MOD 教程](/docs/mod/intro)。
-:::
+如果你想修 C++17 引擎底层、四层模块解耦、Lua C++ 绑定、SDL3 渲染与性能、多人联机同步、CMake 构建或 Android 触控端问题，走这条线。
 
-## 开始前
+> 如果你只是想加新武器、新护甲、新怪物、新配方、NPC 对话或事件机制，**不用碰 C++ 编译**，直接去 [MOD 制作指南](/docs/mod/intro) 用纯 Lua 写更快。
 
-1. 在 Issue、路线图或社区中选择一个边界明确的问题；较大设计先讨论范围。
-2. 先阅读主仓库根 [`AGENTS.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/AGENTS.md)、目标子系统嵌套 `AGENTS.md` 与 [《大灾变：净化协议》项目架构与四层边界 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/architecture/overview/)。
-3. 按[开发者教程](/docs/dev/intro)使用 `CMake + Ninja + CMakePresets.json` 完成环境配置和一次基线构建。
-4. 为任务建立独立功能分支，先写下可复现现状、受影响层级（`L0`–`L3`）和验收条件。
+## 动手前按这四步准备
 
-## 完整流程
+1. **挑一个范围清楚的具体问题**：可以先从主仓库挂了 `good first issue`、`help wanted` 的 [GitHub Issues](./issues) 或者 [社区在线 Bug 收集表](/team#bug-table) 里找已经附了坏档和稳定复现步骤的单子；如果想大改某个底层设计，先开 Issue 对齐方案再动手。
+2. **先看一眼主仓库的模块边界说明**：读一遍源码根目录的 [`AGENTS.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/AGENTS.md)、你要改的那个子目录下的局部 `AGENTS.md`，以及 [CCB-Docs：项目架构与四层边界 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/architecture/overview/)，弄清楚 `L0 → L3` 哪层不能反向引哪层的头文件。
+3. **先把本地干净基线编译跑通**：照着本站的 [编译与开发教程](/docs/dev/intro)，用项目唯一使用的 `CMake + Ninja + CMakePresets.json` 在没改代码前先编过一次。
+4. **单开分支、先复现再下刀**：切出独立功能分支后，先用最小测试或坏档把问题复现出来，改完跑过对应层级的测试再提 PR。
 
-- [准备开发环境](/docs/dev/environment)（Fork、`compile_commands.json`、LuaLS）
-- [编译游戏](/docs/dev/build)（`CMakePresets.json`、`cataclysm-tiles`、`ccb_headless`、`ccb_sim`）
-- [测试与调试](/docs/dev/testing)（Tier 1 `tests/standalone` → Tier 2 `ccb_headless` → Tier 3 `cata_test` + `tools/agent/`）
-- [提交贡献](/docs/dev/contributing)（反巨石预拆分、`Responsible human`、`CCB-Docs` 单向同步）
-- [完整 PR 提交教程](./pull-requests)
+## 站内开发与提交流程目录
 
-## CCB-Docs 权威路由
+- [1. 准备开发环境](/docs/dev/environment)（Fork 仓库、生成 `compile_commands.json` 供 C++ 跳转、配置 LuaLS）
+- [2. 编译游戏](/docs/dev/build)（选择 `CMakePresets.json` 预设，编译 `cataclysm-tiles`、`ccb_headless` 与独立测试）
+- [3. 测试与调试](/docs/dev/testing)（三层测试金字塔：`tests/standalone` → `ccb_headless` → `cata_test` + `tools/agent/` 静态边界检查）
+- [4. 代码规范与文件拆分要求](/docs/dev/contributing)（单文件 `<= 800` 行预拆分、`Responsible human` 与 `CCB-Docs` 同步规则）
+- [5. 提交 Pull Request 完整步骤](./pull-requests)
 
-| 主题 | 权威参考 |
+## `CCB-Docs` 深入开发手册
+
+写底层代码时常查的详细契约都在 **[CCB-Docs 开发文档 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/)**（与主仓库源码同步校验）：
+
+| 要查什么 | 直接点哪篇 |
 |---|---|
-| 三轨新人导航 | [第一次贡献 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/getting-started/first-contribution/) |
-| 编码、预拆分与核心规范 | [核心开发与贡献指南 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/core-dev-guide/) |
-| 验证命令速查 | [验证快速入门 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/validation/quickstart/) |
-| 责任人政策 | [Responsible human 与贡献责任 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/responsible-human/) |
+| 新贡献者三轨分流导览 | [第一次贡献 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/getting-started/first-contribution/) |
+| C++ 编码规范、大文件预拆分与禁止事项 | [核心开发与贡献指南 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/core-dev-guide/) |
+| 各模块最快跑哪条测试命令 | [验证命令速查 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/validation/quickstart/) |
+| AI 辅助写代码与真人负责制细则 | [Responsible human 与贡献责任 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/responsible-human/) |
 
-所有技术细节以主仓库 `CONTRIBUTING.md`、`CMakePresets.json`、`ai/project-map.yml`、`ai/test-matrix.yml` 与 CI 工作流为准。
-
-## 选择 Issue 与标签
-
-开始实现前先阅读[提交 Issue](./issues)和[标签与分流规则](./labels)。适合首次贡献的任务通常带有 `good first issue`，需要社区协助的已确认任务通常带有 `help wanted`。
-
-:::tip[不知道从哪里下手]
-带上操作系统、CMake preset 和你感兴趣的子系统，到[开发贡献群或 Discord](/community)询问适合新贡献者的任务。
-:::
+配编译环境时卡住或者拿不准某个 Bug 该改哪一层，带上你的系统平台、用的 CMake preset 和报错日志，直接来 [开发讨论群（252513599）或 Discord](/community) 问就行。

@@ -1,86 +1,79 @@
 ---
 sidebar_position: 6
-title: 测试与发布
-description: 完成 Lua Platform v1 发布清单、README、许可声明、干净压缩包，以及登记到 CCB-MOD 或申请内置。
+title: 打包检查与发布登记
+description: 按清单做好发版前自检、写清安装说明、打包干净 ZIP 并登记到社区 MOD 目录。
 ---
 
-# 测试与发布
+# 打包检查与发布登记
 
-:::info[本课目标]
-**完成标志**：发布包在隔离干净环境下一次加载成功，所有自动化与游戏内检查通过，依赖、版本、许可与登记信息完整
-:::
+MOD 写完准备发给玩家用之前，花五分钟照着下面过一遍，能省掉发包后八成的“装不上”“读档报错”返工。
 
-## 1. 发布前总检查
+## 1. 发包前自检清单
 
-### 自动与加载
+### 命令行与加载检查
 
-- [ ] 所有 `.lua` 文件通过 `/usr/bin/luac -p -` 语法检查与 `tools/lua_api/mod_sdk.py check`（匹配当前 `ccb_platform_v1.d.lua`）；
-- [ ] `main.lua` 检查 `ccb.platform_version == 1`，不依赖已移除的 EOC、Lua v5 或 `game.*`；
-- [ ] `./cataclysm-tiles --userdir /tmp/ccb-mod-clean --check-mods <mod id>` 退出码为 `0`；
-- [ ] 如可运行 `ccb_headless`，通过 `--verify-only` 与确定性种子多回合检查；
-- [ ] 每个硬依赖可发现、无循环依赖，且测试了所有 `mod_interactions` 组合；
-- [ ] `debug.log` 没有由当前 MOD 引起的警告或回滚错误。
+- [ ] 所有 `.lua` 文件跑过 `/usr/bin/luac -p -` 语法检查；配了 `lua-language-server` 的话跑过 `python3 tools/lua_api/mod_sdk.py check`；
+- [ ] `main.lua` 开头校验了 `ccb.platform_version == 1`，没有混入已废弃的 JSON EOC、旧版 Lua v5 或 `game.*`；
+- [ ] 放进全新的空目录跑 `./cataclysm-tiles --userdir /tmp/ccb-mod-clean --check-mods <你的 mod id>`，退出码为 `0`；
+- [ ] 有 `ccb_headless` 的话跑过 `--verify-only` 和固定种子回合测试；
+- [ ] 打开 `/tmp/ccb-mod-clean/config/debug.log` 看过一眼，没有因为你这个 MOD 报出的警告或回滚错误。
 
-### 游戏行为
+### 游戏内实测
 
-- [ ] 新增物品、怪物、NPC、配方与交互可通过正常玩法与调试菜单到达；
-- [ ] 保存、退出与重新加载后，`ccb.state` 与 `ccb.tasks` 状态正常恢复；
-- [ ] 若兼容旧存档，已用上一版存档副本验证升级与 `migrate_task_payload`；不兼容则在 README 明确声明。
+- [ ] 新加的物品、配方、怪物、NPC 对话或事件在游戏里按正常流程能触发；
+- [ ] 存一次档、彻底关掉游戏再重新读档，`ccb.state` 和 `ccb.tasks` 里的状态恢复正常；
+- [ ] 如果是更新老版本，拿上一版的旧存档读过一次确认没崩（不兼容老档的话必须在更新说明里醒目写出来）。
 
-### 发布质量
+### 压缩包与许可证
 
-- [ ] `mod.lua` 中的 `id`、`name`、`version`、`authors`、`maintainers`、`dependencies`、`conflicts` 与 `category` 准确；
-- [ ] README 明确说明适配的《大灾变：净化协议》commit/版本及 `lua_api: 1`；
-- [ ] 许可证允许分发全部 Lua 代码、文本、贴图与音频素材；
-- [ ] 压缩包内不包含本地存档、`debug.log`、缓存（如 `.luarc.json`/`.ccb-sdk/` 非运行时必需，建议打包时清理或按规范保留）及多余嵌套层；
-- [ ] 在一份全新的《净化协议》安装中完全按公开 README 重装验证过。
+- [ ] `mod.lua` 里的 `id`、`name`、`version`、`authors`、`maintainers`、`dependencies`、`conflicts` 和 `category` 都填准了；
+- [ ] 明确写上了开源许可证（比如与游戏一致的 `CC-BY-SA-3.0`），确保代码、贴图、音效都没有搬运未授权的侵权素材；
+- [ ] 打出来的 `.zip` 压缩包里删干净了 `.luarc.json`、`.ccb-sdk/`、测试存档、`debug.log`、`.git/` 等开发杂物，并且解压后只有一层 `<mod目录名>/main.lua`，没多套无意义的文件夹。
 
-## 2. 推荐发布结构
+## 2. 推荐的发布包目录结构
 
 ```text
 survivor_toolkit/
-├── mod.lua            # 可选（推荐发布版提供以固定元数据与依赖）
-├── main.lua
-├── content/
-├── runtime/
-├── mod_interactions/  # 可选
-├── README.md
-├── CHANGELOG.md
-└── LICENSE
+├── mod.lua            # 固定写明 id、中文名、版本号、作者与依赖
+├── main.lua           # 入口脚本
+├── content/           # 你的物品、配方、怪物定义模块
+├── runtime/           # 你的事件钩子、对话与运行时逻辑
+├── mod_interactions/  # 可选：与其他 MOD 的联动文件
+├── README.md          # 安装说明与适配游戏版本
+├── CHANGELOG.md       # 每次更新改了什么、影不影响老档
+└── LICENSE            # 开源许可证全文
 ```
 
-## 3. README 必须让玩家顺利安装
+## 3. `README.md` 至少给玩家交代清楚这几件事
 
-建议包含：
+玩家装不上 MOD 九成是因为不知道适配哪一天的游戏包、或者解压套错了层。`README.md` 不用写长篇大论，把下面几条列清楚就行：
 
-1. **MOD 定位**：一句话说明功能与边界；
-2. **支持基线**：测试过的《净化协议》版本号/commit 与 `Lua Platform v1`（不要只写含糊的“最新版”）；
-3. **安装路径**：解压后如何放入 `USER_DIR/mods/`，确保内层直接可见 `main.lua` / `mod.lua`；
-4. **启用与依赖**：新世界还是旧世界、所需依赖及各自来源；
-5. **兼容与冲突**：声明冲突、可选联动与已知限制；
-6. **升级与卸载**：是否支持从旧版本平滑升级，能否安全移出存档；
-7. **作者、许可与反馈**：分别列明代码、文本、图像、音效的作者与许可证，并提供 Issue 入口。
+1. **这 MOD 是干什么的**：一两句话说清加了什么玩法或改了哪块平衡；
+2. **实测适配的游戏版本**：写清楚你在《大灾变：净化协议》哪个具体发布包日期（或 commit）上测过，不要只写一句模糊的“支持最新版”；
+3. **怎么装、怎么开**：用 Catapult 启动器一键装还是手动解压到 `mods/`，新建世界需要勾选哪些前置 MOD，能不能中途塞进老存档；
+4. **已知冲突与联动**：跟哪些常见 MOD 互斥，又跟哪些 MOD 做了联动；
+5. **代码和素材许可证 + 报 Bug 入口**：贴上你自己的 GitHub Issues 地址或在 [MOD 群](/community) 找谁反馈。
 
-## 4. 登记到 CCB-MOD 目录（民间或组织维护）
+## 4. 登记到官方社区 MOD 目录（让启动器能直接搜到）
 
-第三方开源 MOD 可按 CCB-MOD 规范登记展示，供玩家通过 Catapult 浏览安装：
+打好固定版本的 GitHub Release `.zip` 包之后，你可以把它登记到 `CCB-MOD` 公开目录——审核通过后，所有玩家打开官网 [社区 MOD](/mods) 页和 **Catapult 启动器** 的 MOD 标签就能直接看到并一键安装：
 
-- 浏览目录：[《净化协议》MOD 目录 ↗](https://crimsoncrossbunker.github.io/CCB-MOD/)
-- 登记流程：[民间 MOD 登记说明 ↗](https://github.com/CrimsonCrossBunker/CCB-MOD/blob/main/docs/register.zh-Hans.md)
-- 在线申请页：[提交收录草稿 ↗](https://crimsoncrossbunker.github.io/CCB-MOD/submit.html)
+- 查看当前已收录列表：[《净化协议》社区 MOD 目录 ↗](https://crimsoncrossbunker.github.io/CCB-MOD/)
+- 网页填表生成收录申请（不用手写配置）：[在线提交收录草稿 ↗](https://crimsoncrossbunker.github.io/CCB-MOD/submit.html)
+- 完整登记要求与字段说明：[社区 MOD 登记说明 ↗](https://github.com/CrimsonCrossBunker/CCB-MOD/blob/main/docs/register.zh-Hans.md)
 
-## 5. 申请成为《净化协议》内置 MOD（`data/mods/`）
+## 5. 如果想申请合入主仓库变成随游戏内置的 MOD（`data/mods/`）
 
-随游戏本体发布的内置 MOD 位于 `data/mods/`，会带来全仓 CI、契约校验和长期维护责任：
+放进主仓库 `data/mods/` 意味着每次引擎改接口、每次发版跑全仓 CI 都要跟着一起维护，门槛会比独立社区 MOD 严格得多：
 
-- 需使用 **Lua Platform v1**，具备清晰主题边界、明确 `maintainers`、完整验证与合法可兼容许可（CC-BY-SA 3.0 等）；
-- 依赖必须同样在主仓库内；
-- 提交 PR 时在 `Summary` 使用 `Mods "..."`，指定真实人类 **Responsible human**，并完整附上 `--check-mods`、`ccb_headless` 与游戏内测试记录（详见 [提交 PR 教程](/docs/contribute/pull-requests) 与 [Mod 兼容 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/compatibility/mods/)）。
+- 必须完全采用 **Lua Platform v1** 编写，玩法边界清晰，许可证完全兼容 `CC-BY-SA-3.0`，且有明确维护人持续跟进修 Bug；
+- 所依赖的前置内容也必须都在主仓库内，如果加了日常可见的新物品/怪物/载具，需按主线标准配好可用贴图（或放在实验选项下）；
+- 先在主仓库开 Issue 沟通收录意向，再按 [提交 Pull Request 指南](/docs/contribute/pull-requests) 提 PR（`Summary` 用 `Mods "..."` 分类，填写真人 `Responsible human` 并附上 `--check-mods`、`ccb_headless` 与进游戏实测记录）。
 
-## 权威依据
+## 常用参考链接
 
 - [Lua Platform v1：从零到运行 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/overview/)
 - [Mod 兼容规范 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/compatibility/mods/)
 - [存档兼容规范 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/compatibility/save/)
-- [验证快速入门 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/validation/quickstart/)
-- [Responsible human 政策 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/responsible-human/)
+- [验证命令速查 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/validation/quickstart/)
+- [Responsible human 责任说明 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/responsible-human/)

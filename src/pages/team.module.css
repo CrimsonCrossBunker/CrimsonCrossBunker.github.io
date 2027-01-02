@@ -1,0 +1,459 @@
+.main {
+  padding-top: 3rem;
+  padding-bottom: 5rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 3rem;
+  align-items: start;
+}
+
+.prose {
+  min-width: 0;
+}
+
+.section {
+  scroll-margin-top: 5.5rem;
+}
+
+.section + .section {
+  margin-top: 3.5rem;
+  padding-top: 2.75rem;
+  border-top: 1px solid var(--ccb-line);
+}
+
+.section h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.38rem, 1.15rem + 0.8vw, 1.72rem);
+  line-height: 1.35;
+  scroll-margin-top: 5.5rem;
+}
+
+.lead {
+  margin: 0 0 1.4rem;
+  color: var(--ccb-muted);
+  font-size: 0.96rem;
+  line-height: 1.75;
+}
+
+/* ==================== NATIVE WEB ARCHITECTURE TREE ==================== */
+.archTree {
+  display: flex;
+  flex-direction: column;
+}
+
+.leadRoot {
+  position: relative;
+  padding: 1.25rem 1.45rem;
+  border: 1px solid var(--ccb-line-strong);
+  border-left: 4px solid var(--ccb-cyan);
+  border-radius: var(--ccb-radius);
+  background: rgba(110, 231, 191, 0.05);
+}
+
+.leadHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+
+.leadHeader h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.leadBadge {
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--ccb-radius-sm);
+  background: rgba(110, 231, 191, 0.16);
+  border: 1px solid var(--ccb-line-strong);
+  color: var(--ccb-cyan);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.leadPoints {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: var(--ccb-text);
+}
+
+/* Vertical spine connecting Project Lead down through the 3 Management Lines */
+.branchSpine {
+  position: relative;
+  margin-left: 1.15rem;
+  padding-left: 1.6rem;
+  padding-top: 1.5rem;
+  border-left: 2px solid var(--ccb-line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 1.85rem;
+}
+
+.branchGroup {
+  position: relative;
+}
+
+/* Horizontal branch connector arm from vertical spine */
+.branchGroup::before {
+  content: '';
+  position: absolute;
+  left: -1.6rem;
+  top: 0.85rem;
+  width: 1.25rem;
+  height: 2px;
+  background: var(--ccb-line-strong);
+}
+
+/* Junction dot on the spine */
+.branchGroup::after {
+  content: '';
+  position: absolute;
+  left: calc(-1.6rem - 5px);
+  top: calc(0.85rem - 4px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ccb-cyan);
+  box-shadow: 0 0 0 3px var(--ccb-bg);
+}
+
+.branchHead {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.branchHead h3 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.branchTag {
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--ccb-radius-sm);
+  border: 1px solid var(--ccb-line);
+  background: var(--ccb-bg-soft);
+  color: var(--ccb-amber);
+  font: 700 0.74rem/1.3 var(--ccb-font-code);
+}
+
+.branchRule {
+  margin: 0.4rem 0 0.85rem;
+  font-size: 0.88rem;
+  color: var(--ccb-muted);
+  line-height: 1.65;
+}
+
+.nodeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.archNode {
+  min-width: 0;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius);
+  background: rgba(110, 231, 191, 0.02);
+}
+
+.archNode:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.nodeTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.55rem;
+  border-bottom: 1px dashed var(--ccb-line);
+}
+
+.nodeLink {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ccb-cyan);
+  text-decoration: none;
+}
+
+.nodeLink:hover {
+  text-decoration: underline;
+}
+
+.nodeSub {
+  font-size: 0.78rem;
+  color: var(--ccb-muted);
+}
+
+.nodeLine {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.66;
+  color: var(--ccb-muted);
+}
+
+.nodeLine + .nodeLine {
+  margin-top: 0.35rem;
+}
+
+.nodeLine strong {
+  color: var(--ccb-text);
+  font-weight: 650;
+}
+
+/* Bottom 5-step collaboration loop connected to spine end */
+.flowStrip {
+  margin-top: 1.75rem;
+  padding-top: 1.35rem;
+  border-top: 1px dashed var(--ccb-line-strong);
+}
+
+.flowHeading {
+  margin-bottom: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ccb-text);
+}
+
+.flowList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.flowItem {
+  position: relative;
+  padding: 0.8rem 0.85rem;
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius-sm);
+  background: var(--ccb-bg-raised);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.flowItem strong {
+  font-size: 0.84rem;
+  color: var(--ccb-cyan);
+  line-height: 1.35;
+}
+
+.flowItem span {
+  font-size: 0.8rem;
+  color: var(--ccb-muted);
+  line-height: 1.55;
+}
+
+/* ==================== OPEN TABLES & RULES ==================== */
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius);
+}
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  margin: 0;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 0.82rem 1rem;
+  border-bottom: 1px solid var(--ccb-line);
+  text-align: left;
+  vertical-align: top;
+  font-size: 0.92rem;
+  line-height: 1.68;
+}
+
+.table thead th {
+  color: var(--ccb-cyan);
+  background: var(--ccb-bg-soft);
+  font-weight: 650;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr:nth-child(2n) {
+  background: rgba(110, 231, 191, 0.025);
+}
+
+.keyCell {
+  width: 24%;
+  font-weight: 650;
+  color: var(--ccb-text);
+}
+
+.memberCell {
+  width: 22%;
+  font-weight: 700;
+  color: var(--ccb-text);
+}
+
+.scopeCell {
+  width: 23%;
+  color: var(--ccb-cyan);
+  font-weight: 550;
+}
+
+.linkCell {
+  width: 22%;
+  white-space: nowrap;
+}
+
+.bugFlowGrid {
+  list-style: none;
+  margin: 0 0 1.35rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.bugFlowCard {
+  padding: 0.95rem 1.1rem;
+  border: 1px solid var(--ccb-line);
+  border-radius: var(--ccb-radius);
+  background: rgba(110, 231, 191, 0.025);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.bugFlowCard strong {
+  font-size: 0.92rem;
+  color: var(--ccb-cyan);
+}
+
+.bugFlowCard span {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--ccb-muted);
+}
+
+.sheetActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.ordered {
+  margin: 0;
+  padding-left: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ordered li {
+  font-size: 0.95rem;
+  color: var(--ccb-muted);
+  line-height: 1.78;
+}
+
+.ordered strong {
+  color: var(--ccb-text);
+  font-weight: 700;
+}
+
+/* Right sticky TOC */
+.tocAside {
+  position: sticky;
+  top: 5.5rem;
+}
+
+.tocNav {
+  padding-left: 1rem;
+  border-left: 1px solid var(--ccb-line);
+}
+
+.tocHeading {
+  display: block;
+  margin-bottom: 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ccb-text);
+  letter-spacing: 0.04em;
+}
+
+.tocNav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tocNav a {
+  display: block;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ccb-muted);
+  text-decoration: none;
+}
+
+.tocNav a:hover {
+  color: var(--ccb-cyan);
+}
+
+@media (max-width: 1120px) {
+  .flowList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 996px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .tocAside {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .branchSpine {
+    margin-left: 0.45rem;
+    padding-left: 1.1rem;
+  }
+
+  .branchGroup::before {
+    left: -1.1rem;
+    width: 0.85rem;
+  }
+
+  .branchGroup::after {
+    left: calc(-1.1rem - 5px);
+  }
+
+  .nodeGrid,
+  .flowList,
+  .bugFlowGrid {
+    grid-template-columns: 1fr;
+  }
+}

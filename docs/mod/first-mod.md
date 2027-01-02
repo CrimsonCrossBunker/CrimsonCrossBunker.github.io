@@ -1,41 +1,37 @@
 ---
 sidebar_position: 2
-title: 创建第一个 Lua Platform v1 MOD
-description: 在《大灾变：净化协议》中建立 main.lua 与可选 mod.lua，配置 LuaLS 智能补全并通过命令行加载检查。
+title: 创建第一个 Lua MOD
+description: 建一个带 main.lua 和 mod.lua 的最小 MOD，配好编辑器代码提示并跑通命令行加载检查。
 ---
 
-# 创建第一个 Lua Platform v1 MOD
+# 创建第一个 Lua MOD
 
-:::info[本课目标]
-**完成标志**：完成 `mods/survivor_toolkit/` 目录创建、Lua 语法与 LuaLS 检查，并使用 `--userdir ... --check-mods survivor_toolkit` 成功通过加载验证
-:::
+这一节我们动手建一个叫 `survivor_toolkit`（幸存者工具箱）的最小 MOD：进世界时在消息栏刷出一行欢迎提示，并学会怎么在不开游戏窗口的情况下用命令行验过加载。完整底层细节也可对照 [CCB-Docs：从零到运行 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/overview/)。
 
-从零编写一个完整入门流程，还可以直接对照官方参考：[Lua Platform v1：从零到运行 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/overview/)。
+## 1. MOD 文件夹放哪儿
 
-## 1. 选择安装位置
+游戏启动时会扫下面三个位置的 `mods/` 目录：
 
-《净化协议》会扫描内置 MOD 目录与用户 MOD 目录：
-
-| 位置 | 适合 |
+| 存放目录 | 适合干什么 |
 |---|---|
-| 源码仓库 `data/mods/<目录>/` | 准备提交进《净化协议》的内置 MOD |
-| 游戏安装目录 `mods/<目录>/` | 便携安装、随这份游戏一起移动 |
-| `USER_DIR/mods/<目录>/` | 个人开发与测试 MOD，游戏更新时不易被覆盖 |
+| 用户数据目录 `USER_DIR/mods/<目录名>/` | 平时自己写和调试社区 MOD 首选这里，更新游戏本体时不会被覆盖 |
+| 游戏解压目录 `mods/<目录名>/` | 随便携版游戏一起打包带走 |
+| 源码仓库 `data/mods/<目录名>/` | 准备向官方主仓库提 PR 申请内置的 MOD |
 
-推荐目录结构：
+目录结构只需要这样：
 
 ```text
 mods/
 └── survivor_toolkit/
     ├── main.lua
-    └── mod.lua        # 可选，用于显式声明 ID、版本与依赖
+    └── mod.lua        # 可选：用来写中文显示名、作者、版本号和前置依赖
 ```
 
-Lua Platform v1 MOD **不需要** `modinfo.json`、`manifest.json` 或单独的 `lua/` 子目录。若省略 `mod.lua`，引擎默认以目录名 `survivor_toolkit` 作为 MOD ID、以 `main.lua` 作为入口。
+注意：**不要**建 `modinfo.json`、`manifest.json`，也不用套一层 `lua/` 子文件夹。如果不写 `mod.lua`，游戏默认把文件夹名 `survivor_toolkit` 当作 MOD ID，直接找根目录下的 `main.lua` 运行。
 
-## 2. 编写最小入口 `main.lua`
+## 2. 写入口文件 `main.lua`
 
-在 `mods/survivor_toolkit/main.lua` 写入：
+新建 `mods/survivor_toolkit/main.lua`：
 
 ```lua
 local ccb = require("ccb")
@@ -43,21 +39,21 @@ assert(ccb.platform_version == 1,
     "需要《大灾变：净化协议》Lua Platform v1，当前为 " .. tostring(ccb.platform_version))
 
 ccb.runtime.handler("st_welcome", function()
-    ccb.services.message("幸存者工具箱已通过 Lua Platform v1 加载。")
+    ccb.services.message("幸存者工具箱已加载。")
 end, 1)
 
 ccb.runtime.on("world_ready", "st_welcome")
 ```
 
-这里做了三件事：
+这几行代码干了三件事：
 
-1. 通过唯一入口 `require("ccb")` 取得当前 MOD 专属的 `CcbPlatformV1` 表，并校验 `ccb.platform_version == 1`；
-2. 用 `ccb.runtime.handler(id, callback, payload_version)` 注册命名回调；
-3. 用 `ccb.runtime.on("world_ready", "st_welcome")` 订阅世界就绪生命周期事件，并在进入世界后输出提示。
+1. `require("ccb")` 拿到当前 MOD 的接口表，并用 `assert` 确认平台接口版本是 `1`；
+2. `ccb.runtime.handler("st_welcome", ..., 1)` 注册一个名字叫 `st_welcome` 的回调函数；
+3. `ccb.runtime.on("world_ready", "st_welcome")` 让游戏在进入世界准备就绪时触发刚才注册的函数，往消息栏打印一句话。
 
-## 3. 编写可选元数据 `mod.lua`
+## 3. 写展示信息与依赖 `mod.lua`（推荐）
 
-需要显式声明展示名称、作者、版本号或依赖顺序时，在根目录新增 `mods/survivor_toolkit/mod.lua`：
+想在新建世界的模组列表里显示漂亮的中文名、分类、作者和依赖顺序，就在同目录加一个 `mods/survivor_toolkit/mod.lua`：
 
 ```lua
 local ccb = require("ccb")
@@ -65,7 +61,7 @@ local ccb = require("ccb")
 return ccb.ModDefinition {
     id = "survivor_toolkit",
     name = ccb.content.text("幸存者工具箱"),
-    description = ccb.content.text("用于学习《净化协议》Lua Platform v1 的小型 MOD。"),
+    description = ccb.content.text("用于练习《净化协议》Lua MOD 编写的示例模组。"),
     category = "items",
     version = "0.1.0",
     authors = { "你的名字" },
@@ -74,61 +70,61 @@ return ccb.ModDefinition {
 }
 ```
 
-### `ModDefinition` 常用字段说明
+### `ModDefinition` 常用字段
 
-| 字段 | 类型 | 作用 |
+| 字段 | 类型 | 说明 |
 |---|---|---|
-| `id` | `string` | 稳定 MOD 唯一 ID（1–256 字节，不能包含 `#`）；省略时默认取目录名 |
-| `name` | `string \| LocalizedText` | MOD 列表显示名；推荐用 `ccb.content.text(...)` 支持延迟翻译 |
-| `description` | `string \| LocalizedText` | 选择界面的说明文本 |
-| `category` | `string` | 列表分类（见下表） |
-| `version` | `string` | 作者维护的版本号字符串（1–128 字节） |
-| `authors` / `maintainers` | `string[]` | 各自去重的作者与维护者数组 |
-| `dependencies` | `string[]` | 必须先加载的 MOD ID 列表；核心内容可使用 `"dda"`（由引擎自动映射至核心包 `"ccb"`） |
-| `conflicts` | `string[]` | 不能同时启用的 MOD ID 列表 |
-| `entry` | `string` | 自定义入口文件相对路径（默认 `"main.lua"`） |
-| `data_path` / `ordered_data_files` | `string` / `boolean` | 配合 `*.data.lua` 有序静态数据目录使用 |
-| `obsolete` | `boolean` | 仅对旧存档可见，新世界禁止选中 |
+| `id` | `string` | MOD 的唯一内部标识（1–256 字节，**不能含 `#`**）；不填就默认取文件夹名 |
+| `name` | `string \| LocalizedText` | 游戏列表里显示的名字；用 `ccb.content.text(...)` 包起来支持多语言翻译 |
+| `description` | `string \| LocalizedText` | 列表右侧显示的简介 |
+| `category` | `string` | 模组列表分类（可选值见下方列表） |
+| `version` | `string` | 版本号字符串（1–128 字节），方便玩家核对更新 |
+| `authors` / `maintainers` | `string[]` | 作者与当前维护者名单（各自不能有重复项） |
+| `dependencies` | `string[]` | 必须排在它前面先加载的 MOD ID；核心游戏内容填 `"dda"`（引擎会自动映射到核心包 `"ccb"`） |
+| `conflicts` | `string[]` | 互斥、不能同时勾选的 MOD ID 列表 |
+| `entry` | `string` | 自定义入口脚本相对路径，不填默认就是 `"main.lua"` |
+| `data_path` / `ordered_data_files` | `string` / `boolean` | 配合 `*.data.lua` 批量加载纯静态数据时使用 |
+| `obsolete` | `boolean` | 标为停用：只有已启用它的老存档还看得到，新建世界不让选 |
 
-当前加载器支持的合法 `category` 包括：`total_conversion`、`content`、`items`、`creatures`、`misc_additions`、`buildings`、`vehicles`、`rebalance`、`magical`、`item_exclude`、`monster_exclude`、`graphical`、`accessibility`。
+`category` 只能填以下合法值之一，填别的会被加载器直接报错拦下：
+`total_conversion`、`content`、`items`、`creatures`、`misc_additions`、`buildings`、`vehicles`、`rebalance`、`magical`、`item_exclude`、`monster_exclude`、`graphical`、`accessibility`。
 
-## 4. 配置 VS Code / LuaLS 智能补全
+## 4. 给 VS Code 配上代码自动补全
 
-《净化协议》主仓库提供 [`data/lua/types/ccb_platform_v1.d.lua`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/data/lua/types/ccb_platform_v1.d.lua) 完整 LuaLS 类型声明，配合官方工具可一键获得补全与参数诊断：
+主仓库自带完整的类型声明文件 [`data/lua/types/ccb_platform_v1.d.lua`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/data/lua/types/ccb_platform_v1.d.lua)。手头有主仓库源码时，跑一条脚本就能自动配好 VS Code 的 `Lua`（`lua-language-server`）插件提示和拼写检查：
 
 ```bash
-# 方式一：直接从完整模板创建新 MOD（自动生成 .luarc.json 与 .ccb-sdk/）
+# 方法一：直接用脚手架生成带完整配置的新 MOD 目录
 python3 tools/create_lua_mod.py /tmp/ccb-mod-test/mods/survivor_toolkit --template complete
 
-# 方式二：为已有 MOD 目录初始化 LuaLS 声明快照并运行静态类型检查
+# 方法二：给已经建好的 MOD 目录补上类型声明并跑一次静态检查
 python3 tools/lua_api/mod_sdk.py init /tmp/ccb-mod-test/mods/survivor_toolkit \
   --declarations /path/to/Cataclysm-Cleanwater-Bomb/data/lua/types/ccb_platform_v1.d.lua
 python3 tools/lua_api/mod_sdk.py check /tmp/ccb-mod-test/mods/survivor_toolkit
 ```
 
-`.luarc.json` 和 `.ccb-sdk/` 仅用于编辑器与 `lua-language-server` 检查，游戏运行时不会读取它们。
+生成的 `.luarc.json` 和 `.ccb-sdk/` 只给编辑器看，游戏运行时会忽略它们。
 
-## 5. 命令行加载验证
+## 5. 用命令行验一下能不能正常加载
 
-先检查 Lua 语法，再用隔离用户目录让《净化协议》实际校验该 MOD：
+先用 `luac` 看一眼有没有低级语法错，再用 `--userdir` 指一个干净临时目录跑 `--check-mods`（这样不会弄乱你平时玩游戏的正式存档）：
 
 ```bash
-# 1. 本地 Lua 语法检查
+# 1. 检查 Lua 语法
 /usr/bin/luac -p - < mods/survivor_toolkit/mod.lua
 /usr/bin/luac -p - < mods/survivor_toolkit/main.lua
 
-# 2. 使用隔离用户目录运行 --check-mods
+# 2. 放进临时用户目录，让游戏实测加载该 MOD
 mkdir -p /tmp/ccb-mod-test/config /tmp/ccb-mod-test/mods
 cp -r mods/survivor_toolkit /tmp/ccb-mod-test/mods/
 ./cataclysm-tiles --userdir /tmp/ccb-mod-test --check-mods survivor_toolkit
 ```
 
-命令以退出码 `0` 结束，代表 MOD 已被发现、元数据有效且 `main.lua` 事务注册无误。接着再启动游戏新建测试世界，确认屏幕消息提示“幸存者工具箱已通过 Lua Platform v1 加载。”。
+只要命令退出码是 `0`、终端没报错，就说明 `mod.lua` 元数据和 `main.lua` 注册全部合格。这时再打开游戏建个勾选了“幸存者工具箱”的测试世界，进场就能在右侧消息栏看到那句 `幸存者工具箱已加载。` 了。
 
-:::tip[常见排查]
-- 若提示找不到 MOD，检查目录是否位于当前 `--userdir` 下的 `mods/survivor_toolkit/`；
-- 若出现 `mod.lua` 解析错误，优先检查 `return ccb.ModDefinition { ... }` 是否有拼写错误、非法 `category` 或多余的 `modinfo.json`；
-- 更多无界面仿真命令见 [Lua Platform v1：从零到运行 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/api/lua/v1/overview/)。
+:::tip[第一次跑不通先看这两处]
+- **提示找不到 `survivor_toolkit`**：看一下 `--userdir /tmp/ccb-mod-test` 底下是不是正好有 `mods/survivor_toolkit/main.lua`（很多新手解压或复制时多套了一层同名文件夹）。
+- **报 `mod.lua` 解析失败**：检查开头有没有写 `return ccb.ModDefinition { ... }`、`category` 是不是拼错了，以及目录里是不是多放了旧版 `modinfo.json`。
 :::
 
-下一课：[使用 ccb.content 定义内容](./content)
+架子跑通之后，下一篇看 [用 ccb.content 加物品和配方](./content)。

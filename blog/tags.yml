@@ -13,6 +13,26 @@ announcement:
   permalink: /announcement
   description: 项目公告与重要更新
 
+chronicle:
+  label: 全阶段纪实
+  permalink: /chronicle
+  description: 从项目分叉创立至今的阶段总结与里程碑回顾
+
+roadmap:
+  label: 开发方向
+  permalink: /roadmap
+  description: 当前开发重点与后续路线规划
+
+monthly:
+  label: 月度总结
+  permalink: /monthly
+  description: 每月开发进展 AI 归纳总结
+
+weekly:
+  label: 周报
+  permalink: /weekly
+  description: 每周开发进展 AI 归纳总结
+
 activity:
   label: 开发动态
   permalink: /activity

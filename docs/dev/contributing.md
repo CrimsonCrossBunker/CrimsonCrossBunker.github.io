@@ -1,56 +1,45 @@
 ---
 sidebar_position: 5
-title: 提交贡献
-description: 遵守反巨石编码限制、Responsible human 责任制度与 CCB-Docs 单向同步政策。
+title: 代码规范与提交要求
+description: 遵守单文件行数上限与大文件预拆分规矩、填写真人负责人并同步开发文档。
 ---
 
-# 提交贡献
+# 代码规范与提交要求
 
-:::info[本课目标]
-**完成标志**：代码满足四层边界与反巨石尺寸上限，PR 指定真实 `Responsible human` 并附带诚实可复现的验证证据
-:::
+完整的底层工程规范详见 [CCB-Docs：核心开发与贡献指南 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/core-dev-guide/) 与 [AI 辅助开发说明 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/ai-assisted-development/)。
 
-详细规范参阅：[核心开发与贡献指南 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/core-dev-guide/) 与 [AI 辅助开发 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/ai-assisted-development/)。
+## 1. 文件行数硬上限与“超长先拆”规矩
 
-## 1. 反巨石编码硬线与预拆分铁律
+为了防止老代码那种几千行塞在一个文件里改不动的老毛病复发，所有 `src/` 代码改动固定卡下面几条：
 
-为防止大文件与巨石函数回潮，所有 `src/` 修改必须遵守：
+- **单文件与单函数上限**：模块化 `.cpp <= 800` 行（建议控制在 300–600 行）、`.h <= 600` 行；单个函数体 `<= 120` 行，条件循环嵌套不超过 `4` 层。
+- **改大文件前必须先拆分**：凡是准备动手修改**已经超过 `650` 行的 `.cpp` 文件**，或者**已经超过 `90` 行的函数**，必须先把独立的子逻辑拆成单独的辅助函数或 `<模块名>_*.cpp` 子文件，再往里加新分支。
+- **`src/` 根目录冻结**：严禁往 `src/` 最外层根目录直接新建玩法、界面或脚本源码文件，一律放进对应的四层子目录。
+- **零全局指针与零阻塞弹窗**：模拟和领域逻辑统一通过 `WorldRuntime&` 与只读 `ContentDatabase&` 传参，遇到需要玩家做选择的交互统一走非阻塞 `ChoiceSpec` 协议，不准在模拟层直接弹窗卡住线程。
+- **只格式化改动区**：遵循 `.astylerc`（AStyle 3.1），检查 `git diff` 确保没把整份无关旧代码顺手重排。
 
-- **单文件与函数上限**：模块化 `.cpp <= 800` 行（建议 300–600 行）、`.h <= 600` 行；单函数体 `<= 120` 行且控制流嵌套深度 `<= 4`；
-- **预拆分铁律**：凡准备修改超过 **`650` 行的 `.cpp` 文件**或超过 **`90` 行的函数**，**必须先将高内聚子职责拆分为独立 helper 或 `<domain>_*.cpp` 领域文件**，再添加新分支；
-- **`src/` 根目录冻结**：严禁向 `src/` 根目录新增玩法、UI 或 Lua 文件；
-- **零全局单例与零阻塞弹窗**：模拟/领域代码传参使用 `WorldRuntime&` 与只读 `ContentDatabase&`，玩家控制使用 `Character` + `PlayerSessionState`（`class avatar` 已退役），交互请求通过 `ChoiceSpec` / `ChoiceSession` 非阻塞发出；
-- **C++17 + AStyle 3.1**：格式化仅作用于自己修改的区域，检查差异时不混入无关重构。
+## 2. 真人负责人制度与 PR 模板必填项
 
-## 2. `Responsible human` 与 PR 模板契约
+项目允许使用 AI 工具辅助写代码、写测试和整理文档（不需要汇报用了哪款工具），但**每一个 PR 都必须在模板的 `#### Responsible human` 栏填上一名真人的 GitHub `@用户名`**（详见 [责任人说明 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/responsible-human/)）：
 
-《大灾变：净化协议》允许 AI 辅助与自动化提交，无需披露工具或模型，但每个 PR 必须指定一名真实的 **`Responsible human`**（详见 [Responsible human 政策 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/responsible-human/)）：
+- 填名字的人必须真正搞懂了这段代码怎么跑、对四层边界和旧存档有什么影响，并亲自逐行看完完整 `git diff`；
+- 对 PR 里贴出的编译命令和测试结果真实性负责，绝不虚报没跑过的检查；
+- 核对所有移植或参考代码的开源许可证与原作者署名；
+- 负责回复审查意见、跟进修改直到合并（合入后若引出自身回归 Bug 也需负责收尾）。
 
-- 理解修改意图、四层影响与兼容边界，亲自审阅最终完整 `git diff`；
-- 对 PR 中记录的构建与测试结果负责，严禁虚报未运行的检查；
-- 核对复制、改写与上游移植材料的许可证及原始署名；
-- 回答审阅问题并跟进 PR 直到合并或关闭。
+主仓库 PR 模板 [`.github/pull_request_template.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/pull_request_template.md) 里的所有 `####` 标题都要保留（机器检查会按标题读取），详细填法见 [提交 Pull Request 指南](/docs/contribute/pull-requests)。
 
-主仓库 [`.github/pull_request_template.md`](https://github.com/CrimsonCrossBunker/Cataclysm-Cleanwater-Bomb/blob/master/.github/pull_request_template.md) 要求保留并填写：
+## 3. `CCB-Docs` 开发文档单向同步
 
-- `#### Summary`（单行分类，如 `Features "..."`、`Bugfixes "..."` 或 `None`）
-- `#### Responsible human`（真实人类的 GitHub `@username`）
-- `#### Purpose of change` / `Describe the solution` / `Describe alternatives you've considered` / `Testing`
-- `#### Documentation impact`、`Related CCB-Docs PR`、`Affected documentation IDs`、`Generated reference impact`（按主仓库 `ai/docs-impact.yml` 分级规则填写）
+我们不搞“主仓 PR 和文档仓 PR 互相卡死等对方先合”的繁琐流程（详见 [文档同步政策 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/documentation-policy/)）：
 
-完整 Git 与 PR 实操步骤见[完整 PR 提交教程](/docs/contribute/pull-requests)。
+1. 主仓库源码 PR 只要填清模板末尾的文档影响字段、跑过主仓库自身的测试和契约检查，就可以独立合并（不在主仓库 `doc/` 目录堆砌长篇说明文章）；
+2. 源码合入主分支后，由 `CCB-Docs` 从最新提交单向拉取公开接口声明并刷新双语参考手册。
 
-## 3. `CCB-Docs` 单向同步政策
+## 4. 从上游选择性搬运内容的规矩
 
-《净化协议》已废除跨仓库 Draft PR 互锁流程，改用**主仓库自闭环合并 + `CCB-Docs` 单向拉取同步**（详见 [文档政策 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/contributing/documentation-policy/)）：
+从 CDDA、CBN 等兼容开源分支搬运好用的特性或修复时（详见 [上游同步说明 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/maintenance/upstream-sync/)）：
 
-1. 主仓库源码与契约 PR 通过自身 CI（含 `lua-contract`、`tools/agent/` 与测试门禁）即可独立合并，不在主仓库 `doc/` 新增说明散文；
-2. 源码合入后，由 `CCB-Docs` 从最终 commit 单向拉取权威源码信息、刷新参考页面并校验指纹。
-
-## 4. 选择性上游移植
-
-从 CDDA / CBN 等兼容来源移植特性时（见 [上游同步说明 ↗](https://crimsoncrossbunker.github.io/CCB-Docs/maintenance/upstream-sync/)）：
-
-- **严禁整块合入数千行巨石 diff**：必须先拆分为 `< 800L` 领域文件；
-- 剥离 `g->`、`avatar`、阻塞式 `uilist` 及已移除的 `effect_on_condition`（EOC），改写为 `WorldRuntime&`、`ChoiceSpec` 与 `Lua Platform v1`；
-- 明确标注来源仓库、commit 范围、原作者署名、许可证以及《净化协议》有意分歧，并核对 `SYNC_EXCLUDED_PRS.md`。
+- **不准整块硬塞几千行大补丁**：先按 `<= 800` 行的模块边界拆干净；
+- 把里面旧式的全局单例、阻塞弹窗和已经废弃的 JSON EOC 改写为本分支的 `WorldRuntime&`、非阻塞交互协议和 `Lua` 接口；
+- 在提交记录和 PR 里写清楚原仓库、原 commit 范围、原作者署名和许可证，并先看一眼 `SYNC_EXCLUDED_PRS.md` 确认不是已被本分支明确排除的设计。
